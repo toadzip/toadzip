@@ -2,6 +2,8 @@ package com.toadzip.backend.ingest.dto;
 
 import java.math.BigDecimal;
 
+import com.toadzip.backend.ingest.domain.MyHomeComplexSourceData;
+
 public record MyHomeComplexSourceItem(
         Long hsmpSn,
         String insttNm,
@@ -27,4 +29,13 @@ public record MyHomeComplexSourceItem(
         Long bassMtRntchrg,
         Long bassCnvrsGtnLmt
 ) {
+
+    public MyHomeComplexSourceData toSourceData() {
+        return new MyHomeComplexSourceData(
+                hsmpSn, insttNm, brtcCode, brtcNm, signguCode, signguNm, hsmpNm, rnAdres, pnu,
+                competDe, hshldCo, suplyTyNm, styleNm, suplyPrvuseAr, suplyCmnuseAr, houseTyNm,
+                heatMthdDetailNm, buldStleNm, elvtrInstlAtNm, parkngCo, bassRentGtn,
+                bassMtRntchrg, bassCnvrsGtnLmt
+        );
+    }
 }

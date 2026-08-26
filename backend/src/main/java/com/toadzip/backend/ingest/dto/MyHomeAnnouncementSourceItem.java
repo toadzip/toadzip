@@ -1,5 +1,7 @@
 package com.toadzip.backend.ingest.dto;
 
+import com.toadzip.backend.ingest.domain.MyHomeAnnouncementSourceData;
+
 public record MyHomeAnnouncementSourceItem(
         String pblancId,
         Integer houseSn,
@@ -32,4 +34,13 @@ public record MyHomeAnnouncementSourceItem(
         Long surlus,
         Long mtRntchrg
 ) {
+
+    public MyHomeAnnouncementSourceData toSourceData() {
+        return new MyHomeAnnouncementSourceData(
+                pblancId, houseSn, sttusNm, pblancNm, suplyInsttNm, houseTyNm, suplyTyNm,
+                beforePblancId, rcritPblancDe, przwnerPresnatnDe, beginDe, endDe, refrnc, url,
+                pcUrl, mobileUrl, hsmpNm, brtcNm, signguNm, fullAdres, rnCodeNm, refrnLegaldongNm,
+                pnu, heatMthdNm, totHshldCo, sumSuplyCo, rentGtn, enty, surlus, mtRntchrg
+        );
+    }
 }
