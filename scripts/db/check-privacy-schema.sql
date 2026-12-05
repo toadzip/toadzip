@@ -12,7 +12,7 @@ BEGIN
         RAISE EXCEPTION 'Unknown privacy schema phase';
     END IF;
 END $$;
-\ir ../backend/src/main/resources/privacy/schema-preflight.sql
+\ir ../../backend/src/main/resources/privacy/schema-preflight.sql
 DO $$
 DECLARE
     expected record;
