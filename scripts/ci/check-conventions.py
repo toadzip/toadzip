@@ -7,9 +7,16 @@ import sys
 
 TYPES = "feat|fix|docs|style|refactor|test|build|ci|chore"
 TITLE = re.compile(rf"(?:{TYPES})(?:\([a-z][a-z0-9-]*\))?: (?P<summary>.+)")
-JIRA_KEY = r"[A-Z][A-Z0-9]+-[1-9][0-9]*"
-WORK_BRANCH = re.compile(rf"(?:{TYPES})/(?:(?P<issue>{JIRA_KEY})-)?[a-z0-9]+(?:-[a-z0-9]+)*")
-JIRA_SUFFIX = re.compile(rf" \[(?P<issue>{JIRA_KEY})\]$")
+JIRA_KEY = r"TZ-[1-9][0-9]*"
+WORK_BRANCH = re.compile(rf"(?:{TYPES})/(?P<issue>{JIRA_KEY})-[a-z0-9]+(?:-[a-z0-9]+)*")
+# 이전 저장소에서 옮겨 온 키 없는 작업 브랜치. 병합되면 목록에서 지운다.
+LEGACY_BRANCHES = {
+    "feat/562-basic-comparison-integration",
+    "fix/654-eligibility-verdict-display",
+    "fix/658-lh-supply-variant-rows",
+    "fix/698-flaky-condition-nudge-test",
+}
+JIRA_PREFIX = re.compile(rf"\[(?P<issue>{JIRA_KEY})\] (?P<title>.*)")
 GIT_GENERATED = re.compile(r'^(?:Merge |Revert "|fixup! |squash! |amend! )')
 
 
@@ -20,6 +27,10 @@ def title_errors(title):
     return []
 
 
+def is_work_branch(name):
+    return name in LEGACY_BRANCHES or WORK_BRANCH.fullmatch(name) is not None
+
+
 def pr_errors(base, head, title):
     if head == "develop":
         if base != "main":
@@ -27,17 +38,19 @@ def pr_errors(base, head, title):
         return title_errors(title)
     errors = []
     branch = WORK_BRANCH.fullmatch(head)
-    if not branch:
-        errors.append(f"브랜치 이름은 '타입/영문-설명' 또는 '타입/JIRA키-영문-설명'입니다: {head!r}")
-    # Stacked PRs remain supported. After squashing the parent PR, rebase and retarget the child.
-    if base != "develop" and not WORK_BRANCH.fullmatch(base):
+    if not is_work_branch(head):
+        errors.append(f"브랜치 이름은 '타입/TZ-번호-영문-설명'입니다: {head!r}")
+    # Stacked PRs remain supported. After the parent PR is merged, retarget the child to develop.
+    if base != "develop" and not is_work_branch(base):
         errors.append(f"작업 브랜치는 develop이나 다른 작업 브랜치로 병합합니다: {base!r}")
-    errors += [f"PR 제목: {error}" for error in title_errors(title)]
-    if branch and branch.group("issue"):
+    if branch:
         issue = branch.group("issue")
-        suffix = JIRA_SUFFIX.search(title)
-        if not suffix or suffix.group("issue") != issue:
-            errors.append(f"PR 제목 끝에 브랜치와 같은 Jira 키 [{issue}]가 필요합니다.")
+        prefix = JIRA_PREFIX.fullmatch(title)
+        if not prefix or prefix.group("issue") != issue:
+            errors.append(f"PR 제목 앞에 브랜치와 같은 Jira 키 [{issue}]가 필요합니다: {title!r}")
+        else:
+            title = prefix.group("title")
+    errors += [f"PR 제목: {error}" for error in title_errors(title)]
     return errors
 
 

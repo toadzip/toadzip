@@ -31,27 +31,34 @@ class TitleTests(unittest.TestCase):
 
 
 class PullRequestTests(unittest.TestCase):
-    def test_accepts_transition_and_existing_work_branches(self):
-        for head in ("refactor/git-conventions", "ci/700-convention-check"):
-            self.assertEqual([], conventions.pr_errors("develop", head, "ci: 규칙 검사 정리"))
+    def test_accepts_migrated_legacy_branch_without_jira_key(self):
+        self.assertEqual([], conventions.pr_errors(
+            "develop", "fix/698-flaky-condition-nudge-test", "fix: 테스트 안정화 (#698)"))
 
     def test_accepts_matching_jira_key(self):
-        self.assertEqual([], conventions.pr_errors("develop", "feat/TZ-123-login", "feat(auth): 로그인 추가 [TZ-123]"))
+        self.assertEqual([], conventions.pr_errors("develop", "feat/TZ-123-login", "[TZ-123] feat(auth): 로그인 추가"))
 
-    def test_requires_exact_jira_key_at_end_of_title(self):
+    def test_requires_exact_jira_key_at_start_of_title(self):
         for title in (
             "feat: 로그인 추가",
-            "feat: 로그인 추가 [TZ-12]",
-            "feat: 로그인 추가 [TZ-1234]",
-            "feat: 로그인 추가 [OTHER-123]",
-            "feat: 로그인 추가 [tz-123]",
+            "[TZ-12] feat: 로그인 추가",
+            "[TZ-1234] feat: 로그인 추가",
+            "[OTHER-123] feat: 로그인 추가",
+            "[tz-123] feat: 로그인 추가",
             "feat: [TZ-123] 로그인 추가",
+            "feat: 로그인 추가 [TZ-123]",
+            "[TZ-123]feat: 로그인 추가",
+            "[TZ-123] 로그인 추가",
         ):
             self.assertTrue(conventions.pr_errors("develop", "feat/TZ-123-login", title), title)
 
     def test_accepts_stacked_pull_request(self):
         self.assertEqual([], conventions.pr_errors(
-            "feat/TZ-123-login", "fix/TZ-124-login-error", "fix(auth): 오류 처리 [TZ-124]"))
+            "feat/TZ-123-login", "fix/TZ-124-login-error", "[TZ-124] fix(auth): 오류 처리"))
+
+    def test_rejects_stacked_pull_request_onto_branch_without_key(self):
+        self.assertTrue(conventions.pr_errors(
+            "refactor/git-conventions", "fix/TZ-124-login-error", "[TZ-124] fix(auth): 오류 처리"))
 
     def test_accepts_release_without_ticket(self):
         self.assertEqual([], conventions.pr_errors("main", "develop", "chore(release): 운영 반영"))
@@ -60,11 +67,24 @@ class PullRequestTests(unittest.TestCase):
         self.assertTrue(conventions.pr_errors("feat/login", "develop", "chore(release): 반영"))
 
     def test_rejects_invalid_branch_names(self):
-        for head in ("codex/login", "chore-55-db-host", "feat/TZ-0-login", "feat/TZ-123", "fix/login--error"):
+        for head in (
+            "refactor/git-conventions",
+            "feat/TX-123-login",
+            "feat/tz-123-login",
+            "feat/TZ-123-Login",
+            "feat/login-TZ-123",
+            "feat/5-login",
+            "fix/698-flaky-test",
+            "codex/login",
+            "chore-55-db-host",
+            "feat/TZ-0-login",
+            "feat/TZ-123",
+            "fix/login--error",
+        ):
             self.assertTrue(conventions.pr_errors("develop", head, "fix: 오류 수정"), head)
 
     def test_rejects_work_branch_to_main(self):
-        self.assertTrue(conventions.pr_errors("main", "ci/convention-check", "ci: 규칙 검사 정리"))
+        self.assertTrue(conventions.pr_errors("main", "ci/TZ-1-convention-check", "[TZ-1] ci: 규칙 검사 정리"))
 
     def test_commit_format_issues_are_warnings(self):
         self.assertEqual(2, len(conventions.commit_warnings(["fix: typo", "wip", "fix typo"])))
@@ -77,20 +97,21 @@ class PullRequestCliTests(unittest.TestCase):
             cwd=cwd, capture_output=True, text=True,
         )
 
-    def test_valid_transition_pull_request_exits_successfully(self):
+    def test_branch_without_jira_key_exits_with_failure(self):
         result = self.run_pr("develop", "refactor/git-conventions", "refactor: Git 규칙 정리")
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("TZ-번호", result.stderr)
+
+    def test_valid_jira_pull_request_exits_successfully(self):
+        result = self.run_pr("develop", "feat/TZ-123-login", "[TZ-123] feat: 로그인 추가")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("convention check passed", result.stdout)
 
-    def test_valid_jira_pull_request_exits_successfully(self):
-        result = self.run_pr("develop", "feat/TZ-123-login", "feat: 로그인 추가 [TZ-123]")
-        self.assertEqual(0, result.returncode, result.stderr)
-
     def test_invalid_jira_link_or_target_exits_with_failure(self):
         for base, title in (
-            ("main", "feat: 로그인 추가 [TZ-123]"),
+            ("main", "[TZ-123] feat: 로그인 추가"),
             ("develop", "feat: 로그인 추가"),
-            ("develop", "feat: 로그인 추가 [TZ-12]"),
+            ("develop", "[TZ-12] feat: 로그인 추가"),
         ):
             result = self.run_pr(base, "feat/TZ-123-login", title)
             self.assertEqual(1, result.returncode, result.stdout)
@@ -104,7 +125,7 @@ class PullRequestCliTests(unittest.TestCase):
             git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'base')
             base = git('rev-parse', 'HEAD')
             git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'wip')
-            result = self.run_pr('develop', 'feat/login', 'feat: 로그인 추가', '--commits', base + '..HEAD', cwd=folder)
+            result = self.run_pr('develop', 'feat/TZ-1-login', '[TZ-1] feat: 로그인 추가', '--commits', base + '..HEAD', cwd=folder)
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertIn('::warning', result.stdout)
 

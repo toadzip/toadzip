@@ -1,0 +1,32 @@
+name: Jira Issue Sync
+
+# GitHub 이슈를 Jira TZ 티켓과 잇는다. 열면 티켓을 만들고, 닫으면 완료로, 다시 열면 해야 할 일로 옮긴다.
+on:
+  issues:
+    types: [opened, closed, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: jira-issue-sync-${{ github.event.issue.number }}
+
+jobs:
+  sync:
+    name: Jira Issue Sync
+    # 공개 저장소라 저장소 구성원이 연 이슈만 Jira에 반영한다. 스크립트도 같은 조건을 다시 확인한다.
+    if: contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+      - name: Sync issue with Jira
+        env:
+          JIRA_BASE_URL: https://toadzip.atlassian.net
+          JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/ci/sync-jira-issue.py
