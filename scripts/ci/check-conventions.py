@@ -16,7 +16,7 @@ LEGACY_BRANCHES = {
     "fix/658-lh-supply-variant-rows",
     "fix/698-flaky-condition-nudge-test",
 }
-JIRA_SUFFIX = re.compile(rf" \[(?P<issue>{JIRA_KEY})\]$")
+JIRA_PREFIX = re.compile(rf"\[(?P<issue>{JIRA_KEY})\] (?P<title>.*)")
 GIT_GENERATED = re.compile(r'^(?:Merge |Revert "|fixup! |squash! |amend! )')
 
 
@@ -43,12 +43,14 @@ def pr_errors(base, head, title):
     # Stacked PRs remain supported. After the parent PR is merged, retarget the child to develop.
     if base != "develop" and not is_work_branch(base):
         errors.append(f"작업 브랜치는 develop이나 다른 작업 브랜치로 병합합니다: {base!r}")
-    errors += [f"PR 제목: {error}" for error in title_errors(title)]
     if branch:
         issue = branch.group("issue")
-        suffix = JIRA_SUFFIX.search(title)
-        if not suffix or suffix.group("issue") != issue:
-            errors.append(f"PR 제목 끝에 브랜치와 같은 Jira 키 [{issue}]가 필요합니다.")
+        prefix = JIRA_PREFIX.fullmatch(title)
+        if not prefix or prefix.group("issue") != issue:
+            errors.append(f"PR 제목 앞에 브랜치와 같은 Jira 키 [{issue}]가 필요합니다: {title!r}")
+        else:
+            title = prefix.group("title")
+    errors += [f"PR 제목: {error}" for error in title_errors(title)]
     return errors
 
 
