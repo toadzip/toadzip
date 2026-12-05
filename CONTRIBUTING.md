@@ -1,38 +1,35 @@
 # Contributing
 
-## 이슈 작성
+## 작업 관리
 
-기능 개발이나 버그 수정 등의 작업을 시작하기 전에 관련 GitHub 이슈를 생성한다.
+Jira 도입 후에는 요구사항·완료 조건·진행 상태를 Jira에서 관리하고, 변경 내용·검증 결과·코드 리뷰는 GitHub PR에 남긴다. 같은 작업을 추적하려고 별도 GitHub 이슈를 만들 필요는 없다.
+
+현재 Jira 프로젝트와 티켓은 아직 없으므로 티켓 없는 브랜치와 PR을 허용한다. Jira를 도입하면 실제 발급된 키를 사용한다. 아래 `TZ-123`은 형식 예시이며 임의의 티켓을 만들거나 번호를 추측하지 않는다.
 
 ## 브랜치 생성
 
-| 브랜치 | 용도 | 배포 대상 |
+| 브랜치 | 용도 | 병합·배포 |
 | --- | --- | --- |
-| `main` | 운영 배포가 가능한 릴리스 | 운영 서버 |
-| `develop` | 통합 개발 작업 | 개발 서버 |
-| `<type>/<issue-number>-<short-description>` | 개별 작업 | `develop`에 병합 |
+| `main` | 운영 릴리스 | 운영 서버 배포 |
+| `develop` | 통합 개발 | 개발 서버 배포 |
+| `<type>/<short-description>` | Jira 도입 전 작업 | `develop`에 Squash merge |
+| `<type>/<JIRA-key>-<short-description>` | Jira 티켓에 연결한 작업 | `develop`에 Squash merge |
 
-최신 `develop`에서 작업 브랜치를 생성한다. 작업이 끝나면 PR을 통해 `develop`에 병합한다.
+브랜치를 만들기 전에 최신 `develop`을 명시적으로 가져온다. checkout 훅은 원격 fetch나 merge를 실행하지 않는다.
 
-운영 배포 시에는 `develop`에서 `main`으로 PR을 생성하여 병합한다. `main`과 `develop`에는 직접 푸시하지 않으며, 병합이 끝난 작업 브랜치는 삭제한다.
-
-### 브랜치 이름
-
-작업 브랜치에는 작업 타입, GitHub 이슈 번호와 작업 내용을 사용한다.
-
-```text
-<type>/<issue-number>-<short-description>
+```bash
+git switch develop
+git pull --ff-only origin develop
+git switch -c refactor/git-conventions
+# 실제 Jira 티켓이 생긴 뒤의 예시:
+# git switch -c feat/TZ-123-eligibility-result
 ```
 
-예시:
+타입은 아래 커밋 타입과 같고, 설명은 짧은 영문 kebab-case다. Jira 키는 발급된 대문자 키를 그대로 쓴다. 기존 `fix/698-flaky-condition-nudge-test` 같은 숫자 포함 브랜치도 전환 기간에는 허용한다. `codex/` 등 도구가 자동으로 붙인 접두어는 작업 타입으로 사용하지 않는다.
 
-```text
-feat/12-kakao-login
-fix/18-duplicate-address
-docs/21-branch-convention
-```
+`main`과 `develop`에는 직접 push하지 않는다. 작업이 병합되면 작업 브랜치를 삭제하고 다음 작업은 최신 `develop`에서 시작한다.
 
-`<type>`은 커밋 메시지와 동일한 타입을 사용한다. `<issue-number>`에는 관련 GitHub 이슈 번호를 입력하고, `<short-description>`은 작업 목적을 나타내는 짧은 영문 kebab-case로 작성한다.
+다른 작업 브랜치를 대상으로 하는 stacked PR도 허용한다. 상위 PR을 squash한 뒤에는 하위 브랜치에서 이미 병합된 변경을 제외하도록 rebase하고 PR 대상을 `develop`으로 바꾼다. 새 변경만 포함됐는지 다시 확인한다.
 
 ## 로컬 작업 자료
 
@@ -63,18 +60,17 @@ docs/21-branch-convention
 관련 자료의 추적 해제를 요청받으면 로컬 파일을 보존하고 `git rm --cached`로
 추적만 해제한다. 과거 커밋 이력은 재작성하지 않는다.
 
-## 커밋 메시지
+## 커밋과 PR 제목
 
-### 메시지 형식
-
-AngularJS 컨벤션을 따른다.
+최종 병합 커밋은 PR 제목을 사용한다. 형식은 다음과 같다.
 
 ```text
-<타입>: <요약> (#이슈번호)
-<타입>(<범위>): <요약> (#이슈번호)
+<type>: <요약>
+<type>(<scope>): <요약>
+<type>(<scope>): <요약> [JIRA-key]
 ```
 
-범위는 선택 사항이며 변경 영역을 명확하게 나타낼 필요가 있을 때만 작성한다. 타입과 범위는 영문 식별자를 사용하고 요약은 한글로 통일한다. 요약은 `추가한다`, `수정한다`처럼 문장 종결 어미를 사용하지 않고 `추가`, `수정`, `분리`처럼 간결하게 작성한다. 커밋 제목 끝에는 관련 이슈 번호를 `(#이슈번호)` 형식으로 작성한다. 다음 타입 중 하나를 사용한다.
+범위는 변경 영역을 구분할 때만 사용한다. 요약은 변경 결과를 짧고 구체적으로 적고, 언어나 명사형 종결은 검사하지 않는다. GitHub 이슈 번호는 필수가 아니다.
 
 | 타입 | 사용 시점 |
 | --- | --- |
@@ -91,43 +87,43 @@ AngularJS 컨벤션을 따른다.
 예시:
 
 ```text
-feat(auth): 카카오 로그인 콜백 추가 (#12)
-fix(residence): 중복 주소 검증 (#18)
-docs: 팀 브랜치 컨벤션 추가 (#21)
+refactor: Git 규칙과 스크립트 배치 정리
+feat(eligibility): 신청자격 결과 표시 [TZ-123]
+fix(auth): 로그인 실패 처리 [TZ-124]
 ```
+
+Jira 키가 포함된 브랜치의 PR 제목은 **같은 키를 대괄호로 감싸 끝에** 붙인다. 예를 들어 `feat/TZ-123-eligibility-result`의 PR 제목에는 `[TZ-123]`이 필요하다. Jira 도입 전의 티켓 없는 브랜치에는 키를 요구하지 않는다.
+
+작업 중 커밋은 리뷰 가능한 크기로 나눈다. 커밋 형식이 달라도 병합을 막지 않고 경고만 표시한다. 개별 커밋을 Jira에서 추적해야 할 때만 커밋에도 키를 넣는다. 최종 통합 이력의 제목과 Jira 연결은 PR에서 확인한다.
 
 ## 자동 검사
 
-커밋 제목·브랜치 이름·병합 대상은 [`check-conventions.py`](scripts/check-conventions.py) 하나로 검사한다.
+[`scripts/check-conventions.py`](scripts/check-conventions.py)가 규칙을 검사한다.
 
-- **PR (필수)**: [Convention Check](.github/workflows/convention-check.yml)가 PR 제목, 브랜치 이름, 병합 대상을 검사해 어긋나면 실패한다. PR에 포함된 커밋 제목(병합 커밋 제외)은 실패시키지 않고 경고로만 남긴다. 제목을 고치면 다시 실행된다.
-- **로컬 (선택)**: Git은 저장소의 훅을 자동으로 켜지 않으므로 checkout마다 한 번 설정한다. Python 3가 필요하다.
-  - 커밋할 때 제목이 규칙과 다르면 알린다. 커밋은 막지 않는다.
-  - develop에서 새 작업 브랜치를 만들면 원격 develop을 가져와 로컬 develop과 새 브랜치를 최신 커밋까지 앞으로 감는다(fast-forward만). 작업 중인 파일과 충돌하거나 로컬 develop이 원격과 갈라졌으면 바꾸지 않고 알린다. 브랜치 이름이 규칙과 다르면 알린다. 다른 작업 브랜치에서 만든 브랜치는 그대로 둔다.
+- **PR**: [Convention Check](.github/workflows/convention-check.yml)가 PR 제목·브랜치 이름·병합 대상·브랜치와 PR의 Jira 키 일치를 검사한다. 포함 커밋의 형식은 경고만 남긴다.
+- **로컬 선택 훅**: `commit-msg`가 잘못된 제목을 알려 주며 커밋은 막지 않는다. Git이 생성한 merge·revert·fixup 메시지는 검사하지 않는다.
+
+Python 3가 필요하며 로컬 훅은 checkout마다 직접 켠다.
 
 ```bash
 git config core.hooksPath .githooks
+python3 -B tests/ci/test_conventions.py
 ```
 
-예외는 다음과 같다.
+## PR 작성과 병합
 
-- `develop` → `main` 릴리스 PR은 이슈가 없으므로 제목의 이슈 번호를 요구하지 않고, 이미 검사한 포함 커밋은 다시 검사하지 않는다.
-- 다른 작업 브랜치 위에 쌓은 PR은 그 작업 브랜치를 병합 대상으로 허용한다.
-- 로컬 훅은 Git이 만드는 병합·되돌리기·`fixup!` 메시지를 검사하지 않는다.
+[PR 템플릿](.github/PULL_REQUEST_TEMPLATE.md)에 목적·변경 결과·검증을 적는다. Jira가 연결된 작업은 티켓 키와 링크를 적고, Jira 도입 전에는 작업 목적과 완료 조건을 본문에 적는다.
 
-AI 도구가 기본으로 붙이는 브랜치 접두어(예: `codex/`)는 허용하지 않는다. 브랜치를 만들 때 위 이름 규칙을 따른다.
+PR 하나는 독립적으로 검증하고 되돌릴 수 있는 변경 하나를 담는다. 1명 이상의 리뷰와 관련 검증을 통과한 뒤 병합한다.
 
-## PR 작성
+| PR | 병합 방식 | 남기는 이력 |
+| --- | --- | --- |
+| 작업 브랜치 → `develop` 또는 상위 작업 브랜치 | Squash and merge | PR 하나를 커밋 하나로 정리 |
+| `develop` → `main` | Create a merge commit | 통합 이력과 릴리스 병합 지점 보존 |
 
-저장소의 [PR 템플릿](.github/PULL_REQUEST_TEMPLATE.md)을 사용한다. 명령어나 도구로 본문을 직접 작성할 때도 템플릿의 섹션과 주석의 작성 안내를 따른다.
+릴리스 PR에는 개별 Jira 키를 요구하지 않는다. 예: `chore(release): develop 변경사항 운영 반영`. `develop`을 반복해서 `main`에 병합하므로 릴리스 PR을 squash하지 않는다.
 
-## 리뷰와 병합
-
-PR은 1명 이상의 리뷰를 받은 뒤에만 병합하며, 작성자는 리뷰 피드백을 해결하고 관련 검증이 통과했는지 확인한다.
-
-### 병합 커밋 메시지
-
-PR을 병합할 때는 Create a merge commit을 사용한다. Merge commit 제목은 PR 제목을 그대로 사용하므로 PR 제목이 컨벤션에 맞는지 병합 전에 확인한다.
+저장소 설정에서는 squash와 merge commit을 허용하고 rebase merge는 사용하지 않는다. Squash 기본 제목은 PR 제목을 사용하고, 본문에는 중간 커밋 목록 대신 필요한 변경 이유를 남긴다. `main`·`develop`의 PR·필수 검사·리뷰 요구는 GitHub 브랜치 보호 설정으로 관리한다. Convention Check는 병합 버튼의 선택이나 브랜치 보호 설정 자체를 강제하지 않는다.
 
 ## 테스트 및 검증
 

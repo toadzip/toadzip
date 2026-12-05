@@ -6,6 +6,7 @@ Flyway 검사 도구, 배포 설정과 모니터링 구성의 회귀 테스트�
 
 | 검사 | 검증 대상·실행 위치 |
 | --- | --- |
+| [`ci/test_conventions.py`](ci/test_conventions.py) | 전환 브랜치·Jira 키 일치·PR 대상의 CLI 성공/실패와 실제 Git 훅의 비차단·checkout 보존 동작을 검증합니다. |
 | [`ci/test_flyway_migrations.py`](ci/test_flyway_migrations.py) | 임시 Git 이력으로 Flyway 버전 중복, 낮은 버전 추가와 기존 SQL 변경 차단을 검증합니다. 백엔드 CI에서 실행합니다. |
 | [`deployment/test_notification_environment.py`](deployment/test_notification_environment.py) | 알림 기능의 기본 비활성화, 빌드·런타임 환경값과 선택적 인증정보 마운트를 검증합니다. 프론트엔드 CI에서 실행합니다. |
 | [`deployment/test_bluegreen.py`](deployment/test_bluegreen.py) | POSIX 프론트·백엔드 도구의 후보 준비·전환·복구·공통 잠금·요청 대기·정지한 컨테이너 재시작·정적 파일 보관을 Docker 없이 검증합니다. `python3 -B tests/deployment/test_bluegreen.py`로 실행합니다. |
