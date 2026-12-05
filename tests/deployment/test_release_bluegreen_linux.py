@@ -34,9 +34,9 @@ class ReleaseCheck(module.DrainCheck):
 
     def prepare_checkout(self):
         source = self.runtime / 'release-source'
-        (source / 'scripts').mkdir(parents=True)
+        (source / 'scripts/deploy').mkdir(parents=True)
         for name in ('bluegreen.py', 'release-bluegreen.py', 'rollback-bluegreen.py'):
-            shutil.copyfile(ROOT / 'scripts' / name, source / 'scripts' / name)
+            shutil.copyfile(ROOT / 'scripts/deploy' / name, source / 'scripts/deploy' / name)
         for name in ('compose.yaml', 'compose.bluegreen.yaml'):
             shutil.copyfile(ROOT / name, source / name)
         (source / 'frontend/nginx').mkdir(parents=True)
@@ -77,7 +77,7 @@ class ReleaseCheck(module.DrainCheck):
                 cd "$1"
                 exec 9>"$2/deploy.lock"
                 flock --nonblock 9
-                python3 -B scripts/release-bluegreen.py --revision "$3" --environment dev \
+                python3 -B scripts/deploy/release-bluegreen.py --revision "$3" --environment dev \
                   --runtime "$2" --url http://edge-nginx --project "$4" --compose-override "$5" --lock-fd 9
             '''
             result = self.command(['docker', 'exec', '-e', 'GITHUB_STEP_SUMMARY=' + str(self.runtime / 'summary.md'),
@@ -102,8 +102,8 @@ class ReleaseCheck(module.DrainCheck):
             assert revision in (self.runtime / 'summary.md').read_text()
             print('PASS: both SHA-labelled images built before backend/frontend deployment under inherited Linux lock', flush=True)
             print('PASS: old containers stopped; recorded image IDs/routes and Actions summary match actual state', flush=True)
-            rollback_shell = shell.replace('scripts/release-bluegreen.py --revision "$3"',
-                                           'scripts/rollback-bluegreen.py --target-revision "$3"')
+            rollback_shell = shell.replace('scripts/deploy/release-bluegreen.py --revision "$3"',
+                                           'scripts/deploy/rollback-bluegreen.py --target-revision "$3"')
             def rollback(target, check=True):
                 result = self.command(['docker', 'exec', '-e', 'GITHUB_STEP_SUMMARY=' + str(self.runtime / 'rollback-summary.md'),
                                        self.cli, 'bash', '-c', rollback_shell, 'rollback-fixture', str(source),

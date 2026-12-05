@@ -17,7 +17,7 @@ import time
 import uuid
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DOMAINS = ("dev.bokduckbang.com", "bokduckbang.com")
 TLS_GROUP = "42424"
 # Do not load a developer's .env or forward application credentials to Compose.

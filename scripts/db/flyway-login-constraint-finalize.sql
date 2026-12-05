@@ -1,5 +1,5 @@
 -- Run only after the application has applied V20260922_02 successfully.
--- Usage: psql ... -X -v ON_ERROR_STOP=1 -v expected_db=toadzip -f scripts/flyway-login-constraint-finalize.sql
+-- Usage: psql ... -X -v ON_ERROR_STOP=1 -v expected_db=toadzip -f scripts/db/flyway-login-constraint-finalize.sql
 BEGIN;
 SELECT set_config('toadzip.expected_db', :'expected_db', true);
 

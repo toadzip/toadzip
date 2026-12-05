@@ -14,9 +14,9 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'scripts/deploy'))
 import bluegreen
-spec = importlib.util.spec_from_file_location('rollback_bluegreen', ROOT / 'scripts/rollback-bluegreen.py')
+spec = importlib.util.spec_from_file_location('rollback_bluegreen', ROOT / 'scripts/deploy/rollback-bluegreen.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 OLD = 'b' * 40

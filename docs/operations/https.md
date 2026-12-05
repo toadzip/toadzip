@@ -320,7 +320,7 @@ Compose v2 이상, OpenSSL과 curl이 필요하다.
 
 ```shell
 docker build -t toadzip-frontend:https-test frontend
-python3 scripts/test-https.py --image toadzip-frontend:https-test
+python3 scripts/ci/test-https.py --image toadzip-frontend:https-test
 ```
 
 관련 검사와 프론트엔드 필수 검사는 저장소 지침을 따른다. 로컬 성공은 실제 인증서

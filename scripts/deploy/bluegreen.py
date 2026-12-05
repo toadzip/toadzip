@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RUNTIME = ROOT / "infra/runtime/bluegreen"
 MIGRATIONS = "backend/src/main/resources/db/migration"
 REVISION_LABEL = '{{index .Config.Labels "org.opencontainers.image.revision"}}'

@@ -79,10 +79,10 @@ SHARED DB는 이 기능의 대상이 아니다.
 
 ```shell
 PGHOST=<개발_주_DB_주소> PGPORT=5432 PGDATABASE=toadzip PGUSER=<점검_계정> \
-  PGPASSFILE=<보호된_개발_비밀번호_파일> sh scripts/check-notification-schema.sh dev
+  PGPASSFILE=<보호된_개발_비밀번호_파일> sh scripts/db/check-notification-schema.sh dev
 
 PGHOST=<운영_주_DB_주소> PGPORT=5432 PGDATABASE=toadzip PGUSER=<점검_계정> \
-  PGPASSFILE=<보호된_운영_비밀번호_파일> sh scripts/check-notification-schema.sh prod
+  PGPASSFILE=<보호된_운영_비밀번호_파일> sh scripts/db/check-notification-schema.sh prod
 ```
 
 이 스크립트는 실제 DB 이름, 기존 Flyway 성공 이력과 알림 테이블·컬럼·제약을 읽기 전용으로 검사한다.
@@ -114,7 +114,7 @@ V20261014_02는 임시 비회원 구독·이메일·취소 요청 테이블 3개
 구버전 서버는 제거된 테이블을 참조하므로 새 버전과 혼용하지 않는다.
 구버전으로 앱만 롤백해도 비회원 기능은 복구되지 않는다. 필요하면 승인된 백업 복구 절차를 따른다.
 개발 작업은 실제 운영 DB 삭제를 실행하지 않는다.
-적용 후 [스키마 점검](../../scripts/check-notification-schema.sql)에서 새 마이그레이션의 성공과 비회원 테이블 부재를 확인한다.
+적용 후 [스키마 점검](../../scripts/db/check-notification-schema.sql)에서 새 마이그레이션의 성공과 비회원 테이블 부재를 확인한다.
 
 ## Blue/Green 동시 실행
 

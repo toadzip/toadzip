@@ -15,9 +15,9 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'scripts/deploy'))
 import bluegreen
-spec = importlib.util.spec_from_file_location('release_bluegreen', ROOT / 'scripts/release-bluegreen.py')
+spec = importlib.util.spec_from_file_location('release_bluegreen', ROOT / 'scripts/deploy/release-bluegreen.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 SHA = 'a' * 40
@@ -329,7 +329,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn('ALLOW_INCOMPATIBLE_SCHEMA: ${{ inputs.allow_incompatible_schema || false }}', text)
             self.assertIn('default: false', text)
             self.assertIn('if [[ "$ALLOW_INCOMPATIBLE_SCHEMA" == true ]]; then special+=(--allow-incompatible-schema); fi', text)
-            self.assertLess(text.index('special+=('), text.index('scripts/release-bluegreen.py'))
+            self.assertLess(text.index('special+=('), text.index('scripts/deploy/release-bluegreen.py'))
             self.assertIn('--compose-override compose.notification-credentials.yaml \\\n            ${special[@]+"${special[@]}"}\n', text)
             self.assertNotIn('docker compose up', text)
             self.assertNotIn('git pull', text)
