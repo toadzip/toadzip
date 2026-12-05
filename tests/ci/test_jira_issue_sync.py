@@ -36,13 +36,27 @@ class FakeClient(sync_jira_issue.Client):
         return response
 
 
-def issue(title="[FIX] 로그인 오류", association="MEMBER", body="본문"):
-    return {"number": 7, "title": title, "body": body, "html_url": ISSUE_URL, "author_association": association}
+PERMISSION_PATH = "/repos/toadzip/toadzip/collaborators/author/permission"
+
+
+def issue(title="[FIX] 로그인 오류", body="본문"):
+    # 조직 멤버십이 비공개면 구성원도 CONTRIBUTOR로 오므로, 판단에 쓰지 않는 값으로 둔다.
+    return {"number": 7, "title": title, "body": body, "html_url": ISSUE_URL,
+            "author_association": "CONTRIBUTOR", "user": {"login": "author"}}
+
+
+def github_with(permission="write", responses=None):
+    return FakeClient({("GET", PERMISSION_PATH): {"permission": permission}, **(responses or {})})
+
+
+def writes(github):
+    """GitHub calls after the permission lookup."""
+    return [call for call in github.calls if call != ("GET", PERMISSION_PATH, None)]
 
 
 def run(action, issue_data, jira=None, github=None):
     jira = jira or FakeClient()
-    github = github or FakeClient()
+    github = github or github_with()
     logs = []
     sync_jira_issue.sync({"action": action, "issue": issue_data}, jira, github,
                          "toadzip/toadzip", "https://toadzip.atlassian.net", logs.append)
@@ -69,8 +83,8 @@ class OpenedTests(unittest.TestCase):
         closing = linked_jira(description=body["fields"]["description"])
         run("closed", issue("[TZ-12] [FIX] 로그인 오류"), closing)
         self.assertEqual("POST", closing.calls[-1][0])
-        self.assertEqual(("PATCH", "/repos/toadzip/toadzip/issues/7", {"title": "[TZ-12] [FIX] 로그인 오류"}), github.calls[0])
-        method, path, body = github.calls[1]
+        self.assertEqual(("PATCH", "/repos/toadzip/toadzip/issues/7", {"title": "[TZ-12] [FIX] 로그인 오류"}), writes(github)[0])
+        method, path, body = writes(github)[1]
         self.assertEqual(("POST", "/repos/toadzip/toadzip/issues/7/comments"), (method, path))
         self.assertIn("https://toadzip.atlassian.net/browse/TZ-12", body["body"])
 
@@ -78,34 +92,49 @@ class OpenedTests(unittest.TestCase):
         jira = FakeClient({("POST", "/rest/api/2/issue"): {"key": "TZ-12"}})
         jira, github, _ = run("opened", issue("가" * 256), jira)
         self.assertEqual(255, len(jira.calls[0][2]["fields"]["summary"]))
-        self.assertEqual(256, len(github.calls[0][2]["title"]))
-        self.assertTrue(github.calls[0][2]["title"].startswith("[TZ-12] "))
+        self.assertEqual(256, len(writes(github)[0][2]["title"]))
+        self.assertTrue(writes(github)[0][2]["title"].startswith("[TZ-12] "))
 
     def test_github_failure_after_creating_ticket_reports_the_key(self):
         jira = FakeClient({("POST", "/rest/api/2/issue"): {"key": "TZ-12"}})
-        github = FakeClient({("PATCH", "/repos/toadzip/toadzip/issues/7"): OSError("HTTP 422")})
+        github = github_with(responses={("PATCH", "/repos/toadzip/toadzip/issues/7"): OSError("HTTP 422")})
         with self.assertRaisesRegex(sync_jira_issue.SyncError, r"TZ-12.*다시 실행하지 말고"):
             run("opened", issue(body=None), jira, github)
         self.assertNotIn("None", jira.calls[0][2]["fields"]["description"])
 
     def test_skips_issue_that_already_has_a_key(self):
         jira, github, _ = run("opened", issue("[TZ-3] 이미 연결됨"))
-        self.assertEqual(([], []), (jira.calls, github.calls))
+        self.assertEqual(([], []), (jira.calls, writes(github)))
 
 
-class UntrustedAuthorTests(unittest.TestCase):
-    def test_outside_author_never_touches_jira_or_github(self):
+class AuthorPermissionTests(unittest.TestCase):
+    def test_author_without_write_permission_never_touches_jira_or_github(self):
         for action, title in (("opened", "로그인 오류"), ("closed", "[TZ-12] 남의 티켓"), ("reopened", "[TZ-12] 남의 티켓")):
-            for association in ("NONE", "CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", None):
-                jira, github, _ = run(action, issue(title, association))
-                self.assertEqual(([], []), (jira.calls, github.calls), (action, association))
+            for permission in ("read", "none"):
+                jira, github, logs = run(action, issue(title), github=github_with(permission))
+                self.assertEqual(([], []), (jira.calls, writes(github)), (action, permission))
+                self.assertIn("쓰기 권한이 없습니다", logs[-1])
+
+    def test_author_with_write_or_admin_permission_creates_ticket(self):
+        for permission in ("write", "admin"):
+            jira = FakeClient({("POST", "/rest/api/2/issue"): {"key": "TZ-12"}})
+            jira, github, _ = run("opened", issue(), jira, github_with(permission))
+            self.assertEqual(("GET", PERMISSION_PATH, None), github.calls[0], permission)
+            self.assertEqual("POST", jira.calls[0][0], permission)
+
+    def test_permission_lookup_failure_fails_before_touching_jira(self):
+        github = FakeClient({("GET", PERMISSION_PATH): OSError("HTTP 403")})
+        jira = FakeClient()
+        with self.assertRaises(OSError):
+            run("opened", issue(), jira, github)
+        self.assertEqual([], jira.calls)
 
 
 class ClosedAndReopenedTests(unittest.TestCase):
     def test_close_moves_linked_ticket_to_done(self):
         jira, github, _ = run("closed", issue("[TZ-12] 로그인 오류"), linked_jira())
         self.assertEqual(("POST", "/rest/api/2/issue/TZ-12/transitions", {"transition": {"id": "41"}}), jira.calls[-1])
-        self.assertEqual([], github.calls)
+        self.assertEqual([], writes(github))
 
     def test_reopen_moves_linked_ticket_back_to_todo_not_another_new_category_status(self):
         jira, _, _ = run("reopened", issue("[TZ-12] 로그인 오류"), linked_jira())
