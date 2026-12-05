@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
       - name: Test convention checker
         run: python3 -B tests/ci/test_conventions.py
-      - name: Check PR title, branch and target (commit titles warn only)
+      - name: Check PR title, branch, target and Jira key (commit titles warn only)
         # PR 제목·브랜치 이름은 작성자가 정하는 값이므로 환경변수로만 전달한다.
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
