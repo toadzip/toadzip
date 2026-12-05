@@ -11,8 +11,9 @@ PROJECT_KEY = "TZ"
 TASK_ISSUE_TYPE_ID = "10003"  # TZ 프로젝트의 '작업'
 DONE_STATUS = "완료"
 TODO_STATUS = "해야 할 일"
-# 공개 저장소라 외부인이 연 이슈로는 티켓을 만들거나 옮기지 않는다.
-TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+# 공개 저장소라 쓰기 권한이 없는 사람이 연 이슈로는 티켓을 만들거나 옮기지 않는다.
+# author_association은 조직 멤버십이 비공개면 CONTRIBUTOR로 와서 저장소 권한을 직접 묻는다.
+TRUSTED_PERMISSIONS = {"admin", "write"}
 JIRA_SUMMARY_LIMIT = 255
 GITHUB_TITLE_LIMIT = 256
 TITLE_KEY = re.compile(rf"^\[(?P<key>{PROJECT_KEY}-[1-9][0-9]*)\] ")
@@ -63,8 +64,10 @@ def source_line(issue):
 def sync(event, jira, github, repository, jira_url, log=print):
     action = event["action"]
     issue = event["issue"]
-    if issue.get("author_association") not in TRUSTED_AUTHORS:
-        log(f"건너뜀: 저장소 구성원이 연 이슈가 아닙니다({issue.get('author_association')}).")
+    author = issue["user"]["login"]
+    permission = github.request("GET", f"/repos/{repository}/collaborators/{author}/permission")["permission"]
+    if permission not in TRUSTED_PERMISSIONS:
+        log(f"건너뜀: {author}는 저장소 쓰기 권한이 없습니다({permission}).")
         return
     if action == "opened":
         open_ticket(issue, jira, github, repository, jira_url, log)

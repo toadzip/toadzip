@@ -15,8 +15,7 @@ concurrency:
 jobs:
   sync:
     name: Jira Issue Sync
-    # 공개 저장소라 저장소 구성원이 연 이슈만 Jira에 반영한다. 스크립트도 같은 조건을 다시 확인한다.
-    if: contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    # 공개 저장소라 저장소 쓰기 권한이 있는 사람이 연 이슈만 반영한다. 권한은 스크립트가 API로 확인한다.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
