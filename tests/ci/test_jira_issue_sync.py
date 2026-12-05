@@ -87,6 +87,7 @@ class OpenedTests(unittest.TestCase):
         method, path, body = writes(github)[1]
         self.assertEqual(("POST", "/repos/toadzip/toadzip/issues/7/comments"), (method, path))
         self.assertIn("https://toadzip.atlassian.net/browse/TZ-12", body["body"])
+        self.assertIn("`feature/TZ-12-<영문-설명>`", body["body"])
 
     def test_long_title_fits_jira_and_github_limits(self):
         jira = FakeClient({("POST", "/rest/api/2/issue"): {"key": "TZ-12"}})
