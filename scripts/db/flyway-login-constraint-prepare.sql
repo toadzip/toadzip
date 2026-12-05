@@ -1,5 +1,5 @@
 -- One-time preparation for a known legacy database without Flyway history.
--- Usage: psql ... -X -v ON_ERROR_STOP=1 -v expected_db=toadzip -f scripts/flyway-login-constraint-prepare.sql
+-- Usage: psql ... -X -v ON_ERROR_STOP=1 -v expected_db=toadzip -f scripts/db/flyway-login-constraint-prepare.sql
 -- Stop application writes and back up the target database before running this script.
 BEGIN;
 SELECT set_config('toadzip.expected_db', :'expected_db', true);

@@ -27,8 +27,8 @@ DB·OAuth·알림 등 기존 서버 값은 보존한다. Firebase 인증파일�
 다른 인증정보 overlay가 필요하면 해당 파일도 명시한다.
 기본 경로를 사용하면 위 `EDGE_NGINX_*` 두 항목은 생략할 수 있다.
 `BLUEGREEN_METRICS_BIND_ADDRESS`는 이 EC2의 사설 IP이며 서버 overlay에서 필수다.
-`python3 -B scripts/prepare-bluegreen.py`가 `infra/runtime/bluegreen/edge/default.conf`와 `assets/`를 준비한다.
-서버 overlay는 준비된 경로가 없으면 적용에 실패한다. 자세한 준비는 [배포 도구](../../scripts/README.md#linux-프론트백엔드-bluegreen-도구)를 따른다.
+`python3 -B scripts/deploy/prepare-bluegreen.py`가 `infra/runtime/bluegreen/edge/default.conf`와 `assets/`를 준비한다.
+서버 overlay는 준비된 경로가 없으면 적용에 실패한다. 자세한 준비는 [배포 도구](../../scripts/deploy/README.md#실행과-실패-대응)를 따른다.
 동작 중인 런타임의 활성 색상을 Git 템플릿으로 덮어쓰지 않는다.
 
 프론트는 HTTP `/etc/nginx/nginx.conf`를 사용하고 기존 HTTPS command·환경·인증서 마운트·그룹은 제거한다.

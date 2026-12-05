@@ -58,7 +58,7 @@ jobs:
           git merge-base --is-ancestor "$TOOL_REVISION" FETCH_HEAD
           git checkout --detach "$TOOL_REVISION"
           test "$(git rev-parse HEAD)" = "$TOOL_REVISION"
-          python3 -B scripts/rollback-bluegreen.py \
+          python3 -B scripts/deploy/rollback-bluegreen.py \
             --target-revision "$TARGET_REVISION" --environment "$ROLLBACK_ENVIRONMENT" \
             --runtime "$runtime" --url "$BLUEGREEN_URL" --lock-fd 9 \
             --compose-override compose.caddy-server.yaml \

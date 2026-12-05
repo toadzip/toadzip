@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CHECKER = ROOT / "scripts/check-flyway-migrations.py"
+CHECKER = ROOT / "scripts/ci/check-flyway-migrations.py"
 MIGRATION = "backend/src/main/resources/db/migration/"
 PRIVACY = "backend/src/main/resources/db/privacy/"
 EXISTING = MIGRATION + "V20261015_03__existing.sql"

@@ -21,9 +21,11 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - name: Test convention checker
-        run: python3 -B tests/ci/test_conventions.py
-      - name: Check PR title, branch and target (commit titles warn only)
+      - name: Test repository CI scripts
+        run: |
+          python3 -B tests/ci/test_conventions.py
+          python3 -B tests/ci/test_jira_issue_sync.py
+      - name: Check PR title, branch, target and Jira key (commit titles warn only)
         # PR 제목·브랜치 이름은 작성자가 정하는 값이므로 환경변수로만 전달한다.
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
@@ -32,6 +34,6 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: >-
-          python3 -B scripts/check-conventions.py pr
+          python3 -B scripts/ci/check-conventions.py pr
           --base "$BASE_REF" --head "$HEAD_REF" --title "$PR_TITLE"
           --commits "$BASE_SHA..$HEAD_SHA"

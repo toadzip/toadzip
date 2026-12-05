@@ -48,10 +48,10 @@ Runner에는 Git·Bash·`flock`·Python 3·Docker Compose가 필요하다. 서�
 | `DEV_BLUEGREEN_RUNTIME` / `PROD_BLUEGREEN_RUNTIME` | 선택 설정. 기본은 체크아웃의 `infra/runtime/bluegreen` |
 | `DEV_BLUEGREEN_COMPOSE_OVERRIDES` / `PROD_BLUEGREEN_COMPOSE_OVERRIDES` | 선택 설정. 기본 Caddy·인증파일 설정 외에 추가할 Compose 파일 경로를 한 줄에 하나씩 지정 |
 
-`python3 -B scripts/prepare-bluegreen.py`로 `infra/runtime/bluegreen/`을 준비하고
+`python3 -B scripts/deploy/prepare-bluegreen.py`로 `infra/runtime/bluegreen/`을 준비하고
 설정 마운트·정적 파일 보관 경로·실제 진입점 전환을 먼저 완료한다.
 배포 상태는 Git에서 제외하며, 설정 원본은 `infra/nginx/edge/default.conf`로 관리한다.
-[Linux 배포 도구](../../scripts/README.md#linux-프론트백엔드-bluegreen-도구)의 초기 준비를 따른다.
+[Linux 배포 도구](../../scripts/deploy/README.md#실행과-실패-대응)의 초기 준비를 따른다.
 워크플로는 최초 컨테이너·TLS·Caddy·모니터링·DB를 생성하거나 공개 포트를 변경하지 않는다.
 기존 프론트 컨테이너가 진입점인 서버에서는 [Caddy 설정과 포트 전환](caddy-ingress.md)을 먼저 적용한다.
 
@@ -73,7 +73,7 @@ API와 메트릭 upstream이 같은 색상이어야 하며 서버 overlay가 요
 1. 공개 HTTPS 주소와 기존 런타임 경로를 확인하고, 수동 배포와 공유하는 `deploy.lock`을 잡는다.
 2. 로컬 변경이 없는지 확인한다. `git fetch` 후 CI 실행의 `GITHUB_SHA`가 대상 브랜치의 이력에 속하는지 확인하고
    해당 커밋으로 detached checkout한다. 최신 브랜치 커밋으로 대체하지 않는다. 기존 서버 환경 파일·개인 자료는 삭제하지 않는다.
-3. [`release-bluegreen.py`](../../scripts/release-bluegreen.py)가 체크아웃 SHA·깨끗한 작업 트리·환경 프로필·필수 런타임 설정을 확인한다.
+3. [`release-bluegreen.py`](../../scripts/deploy/release-bluegreen.py)가 체크아웃 SHA·깨끗한 작업 트리·환경 프로필·필수 런타임 설정을 확인한다.
    두 서비스의 현재 경로·응답과 Edge 정적 파일 제공까지 확인한 뒤 빌드한다.
    빌드 전에 `org.opencontainers.image.revision` 라벨이 붙었지만 어느 컨테이너(정지 포함)도 쓰지 않는 이미지와 24시간 쓰이지 않은 빌드 캐시를 지운다.
    실행 중인 색과 롤백용으로 보관된 반대 색 컨테이너의 이미지는 남는다. 배포마다 이미지 세 개(워커만 약 1.1GB)가 쌓여 디스크가 차는 것을 막는다.
@@ -89,7 +89,7 @@ API와 메트릭 upstream이 같은 색상이어야 하며 서버 overlay가 요
 일반 수동 실행에서는 이 옵션을 생략하면 도구가 같은 잠금을 직접 획득한다.
 
 ```shell
-python3 -B scripts/release-bluegreen.py \
+python3 -B scripts/deploy/release-bluegreen.py \
   --revision "$CI_COMMIT" --environment dev \
   --runtime "$runtime" --url "$BLUEGREEN_URL" --lock-fd 9 \
   --compose-override compose.caddy-server.yaml \
@@ -171,7 +171,7 @@ SSH에서 직접 수행해야 할 때는 저장소 루트에서 다음을 실행
 실행 결과는 서버에 저장되지만 Actions에는 남지 않는다.
 
 ```shell
-python3 -B scripts/rollback-bluegreen.py \
+python3 -B scripts/deploy/rollback-bluegreen.py \
   --target-revision <직전_성공_배포의_40자리_SHA> \
   --environment dev --url https://dev.bokduckbang.com \
   --compose-override compose.caddy-server.yaml \

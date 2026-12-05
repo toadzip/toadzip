@@ -85,7 +85,7 @@ export PGUSER=toadzip
 export PGPASSFILE=/secure/path/to/primary.pgpass
 
 docker compose config --quiet
-sh scripts/check-privacy-schema.sh prod before
+sh scripts/db/check-privacy-schema.sh prod before
 docker compose build backend frontend
 ```
 
@@ -103,9 +103,9 @@ SQL checksum 검증은 각각의 Flyway가 담당한다.
 (
   set -eu
   docker compose stop frontend backend
-  sh scripts/check-privacy-schema.sh prod before
+  sh scripts/db/check-privacy-schema.sh prod before
   docker compose up -d --no-deps --wait --wait-timeout 300 backend
-  sh scripts/check-privacy-schema.sh prod after
+  sh scripts/db/check-privacy-schema.sh prod after
   docker compose up -d --no-deps --wait --wait-timeout 60 frontend
 )
 ```
