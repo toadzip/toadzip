@@ -20,7 +20,7 @@ Jira에서 직접 만든 티켓과 외부인이 연 이슈는 서로 이어지�
 | --- | --- | --- |
 | `main` | 운영 릴리스 | 운영 서버 배포 |
 | `develop` | 통합 개발 | 개발 서버 배포 |
-| `<type>/TZ-<번호>-<short-description>` | Jira 티켓 작업 | `develop`에 Squash merge |
+| `<type>/TZ-<번호>-<short-description>` | Jira 티켓 작업 | `develop`에 merge commit으로 병합 |
 
 브랜치를 만들기 전에 최신 `develop`을 명시적으로 가져온다. checkout 훅은 원격 fetch나 merge를 실행하지 않는다.
 
@@ -34,7 +34,7 @@ git switch -c feat/TZ-123-eligibility-result
 
 `main`과 `develop`에는 직접 push하지 않는다. 작업이 병합되면 작업 브랜치를 삭제하고 다음 작업은 최신 `develop`에서 시작한다.
 
-다른 작업 브랜치를 대상으로 하는 stacked PR도 허용한다. 상위 PR을 squash한 뒤에는 하위 브랜치에서 이미 병합된 변경을 제외하도록 rebase하고 PR 대상을 `develop`으로 바꾼다. 새 변경만 포함됐는지 다시 확인한다.
+다른 작업 브랜치를 대상으로 하는 stacked PR도 허용한다. 상위 PR이 병합되면 하위 PR의 대상을 `develop`으로 바꾼다. merge commit은 상위 커밋을 그대로 남기므로 rebase할 필요는 없다. 새 변경만 포함됐는지 다시 확인한다.
 
 ## 로컬 작업 자료
 
@@ -67,7 +67,7 @@ git switch -c feat/TZ-123-eligibility-result
 
 ## 커밋과 PR 제목
 
-최종 병합 커밋은 PR 제목을 사용한다. 형식은 다음과 같다.
+PR 제목과 커밋 제목의 형식은 다음과 같다.
 
 ```text
 <type>: <요약>
@@ -99,7 +99,7 @@ fix(auth): 로그인 실패 처리 [TZ-124]
 
 Jira 키가 포함된 브랜치의 PR 제목은 **같은 키를 대괄호로 감싸 끝에** 붙인다. 예를 들어 `feat/TZ-123-eligibility-result`의 PR 제목에는 `[TZ-123]`이 필요하다. 이전 저장소에서 옮겨 온 숫자 브랜치에는 키를 요구하지 않는다.
 
-작업 중 커밋은 리뷰 가능한 크기로 나눈다. 커밋 형식이 달라도 병합을 막지 않고 경고만 표시한다. 개별 커밋을 Jira에서 추적해야 할 때만 커밋에도 키를 넣는다. 최종 통합 이력의 제목과 Jira 연결은 PR에서 확인한다.
+작업 중 커밋은 리뷰 가능한 크기로 나눈다. merge commit으로 병합하므로 작업 커밋도 `develop` 이력에 그대로 남는다. 그래서 `wip`, `fix typo` 같은 커밋은 PR을 올리기 전에 의미 있는 단위로 정리한다. 커밋 형식이 달라도 병합을 막지 않고 경고만 표시한다. 개별 커밋을 Jira에서 추적해야 할 때만 커밋에도 키를 넣는다. PR 단위의 제목과 Jira 연결은 PR과 병합 커밋에서 확인한다.
 
 ## 자동 검사
 
@@ -123,12 +123,12 @@ PR 하나는 독립적으로 검증하고 되돌릴 수 있는 변경 하나를 
 
 | PR | 병합 방식 | 남기는 이력 |
 | --- | --- | --- |
-| 작업 브랜치 → `develop` 또는 상위 작업 브랜치 | Squash and merge | PR 하나를 커밋 하나로 정리 |
+| 작업 브랜치 → `develop` 또는 상위 작업 브랜치 | Create a merge commit | 작업 커밋과 병합 지점 보존 |
 | `develop` → `main` | Create a merge commit | 통합 이력과 릴리스 병합 지점 보존 |
 
-릴리스 PR에는 개별 Jira 키를 요구하지 않는다. 예: `chore(release): develop 변경사항 운영 반영`. `develop`을 반복해서 `main`에 병합하므로 릴리스 PR을 squash하지 않는다.
+릴리스 PR에는 개별 Jira 키를 요구하지 않는다. 예: `chore(release): develop 변경사항 운영 반영`. 릴리스 PR도 merge commit으로 병합한다.
 
-저장소 설정에서는 squash와 merge commit을 허용하고 rebase merge는 사용하지 않는다. Squash 기본 제목은 PR 제목을 사용하고, 본문에는 중간 커밋 목록 대신 필요한 변경 이유를 남긴다. `main`·`develop`의 PR·필수 검사·리뷰 요구는 GitHub 브랜치 보호 설정으로 관리한다. Convention Check는 병합 버튼의 선택이나 브랜치 보호 설정 자체를 강제하지 않는다.
+모든 PR은 merge commit으로 병합하고 squash와 rebase merge는 사용하지 않는다. 병합한 작업을 되돌릴 때는 병합 커밋을 `git revert -m 1 <병합 커밋>`으로 되돌린다. `main`·`develop`의 PR·필수 검사·리뷰 요구는 GitHub 브랜치 보호 설정으로 관리한다. Convention Check는 병합 버튼의 선택이나 브랜치 보호 설정 자체를 강제하지 않는다.
 
 ## 테스트 및 검증
 

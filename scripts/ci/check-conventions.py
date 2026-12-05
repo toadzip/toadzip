@@ -40,7 +40,7 @@ def pr_errors(base, head, title):
     branch = WORK_BRANCH.fullmatch(head)
     if not is_work_branch(head):
         errors.append(f"브랜치 이름은 '타입/TZ-번호-영문-설명'입니다: {head!r}")
-    # Stacked PRs remain supported. After squashing the parent PR, rebase and retarget the child.
+    # Stacked PRs remain supported. After the parent PR is merged, retarget the child to develop.
     if base != "develop" and not is_work_branch(base):
         errors.append(f"작업 브랜치는 develop이나 다른 작업 브랜치로 병합합니다: {base!r}")
     errors += [f"PR 제목: {error}" for error in title_errors(title)]
