@@ -383,8 +383,8 @@ class PrivacySchemaMigrationTest {
 
     private void verifySchemaGate(TestDatabase database, String expectedDatabase, String phase) throws Exception {
         String preflight = Files.readString(Path.of("src/main/resources/privacy/schema-preflight.sql"));
-        String query = Files.readString(Path.of("..", "scripts", "check-privacy-schema.sql"))
-                .replace("\\ir ../backend/src/main/resources/privacy/schema-preflight.sql", preflight)
+        String query = Files.readString(Path.of("..", "scripts", "db", "check-privacy-schema.sql"))
+                .replace("\\ir ../../backend/src/main/resources/privacy/schema-preflight.sql", preflight)
                 .replace(":'expected_db'", "'" + expectedDatabase.replace("'", "''") + "'")
                 .replace(":'phase'", "'" + phase.replace("'", "''") + "'");
         try (Connection connection = database.connect(); Statement statement = connection.createStatement()) {
