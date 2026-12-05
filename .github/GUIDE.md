@@ -12,7 +12,7 @@ GitHub 이슈·PR 작성 양식과 GitHub Actions 검증·배포·Jira 연동 �
 | [backend-ci.yml](workflows/backend-ci.yml) | Flyway 검사와 백엔드 테스트 두 분할을 실행하고 `Backend Check`로 결과 취합 |
 | [frontend-ci.yml](workflows/frontend-ci.yml) | 린트·테스트·빌드와 알림 배포 설정을 `Frontend Check`로 검증 |
 | [convention-check.yml](workflows/convention-check.yml) | PR 제목·브랜치·병합 대상·Jira 키 일치를 검사하고 포함 커밋 제목은 경고로 표시 |
-| [jira-issue-sync.yml](workflows/jira-issue-sync.yml) | 구성원이 연 이슈로 Jira 티켓을 만들고, 이슈를 닫거나 다시 열면 티켓 상태를 옮김. 저장소 secret `JIRA_USER_EMAIL`·`JIRA_API_TOKEN` 필요 |
+| [jira-issue-sync.yml](workflows/jira-issue-sync.yml) | 구성원이 연 이슈로 Jira 티켓을 만들고, 이슈를 닫거나 다시 열면 티켓 상태를 옮김. 저장소 secret `JIRA_USER_EMAIL`·`JIRA_API_TOKEN` 필요. 이슈 이벤트는 기본 브랜치 `main`의 워크플로로 실행되므로, 이 워크플로의 추가·수정은 운영 릴리스 뒤에 반영 |
 | [deploy-dev.yml](workflows/deploy-dev.yml) · [deploy-prod.yml](workflows/deploy-prod.yml) | CI 통과 커밋을 고정하고 환경별 Self-hosted Runner에서 Blue/Green 순차 배포 |
 | [rollback.yml](workflows/rollback.yml) | 지정한 이전 커밋의 보관 이미지로 수동 복구하고 시작·완료 시각과 결과 기록 |
 
