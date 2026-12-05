@@ -51,11 +51,11 @@ class HealthHandler(http.server.BaseHTTPRequestHandler):
 class BackendHealthTests(unittest.TestCase):
     def test_health_dependency_survives_profiles_and_overlays(self):
         for profile, overlays in (
-            ("dev", ()), ("prod", ()), ("local", ("compose.local.yaml",)),
-            ("dev", ("compose.https.yaml",)), ("prod", ("compose.https.yaml",)),
+            ("dev", ()), ("prod", ()), ("local", ("compose/compose.local.yaml",)),
+            ("dev", ("compose/compose.https.yaml",)), ("prod", ("compose/compose.https.yaml",)),
             ("prod", ("compose.monitoring.yaml",)),
-            ("prod", ("compose.https.yaml", "compose.monitoring.yaml")),
-            ("local", ("compose.local.yaml", "compose.monitoring.yaml")),
+            ("prod", ("compose/compose.https.yaml", "compose.monitoring.yaml")),
+            ("local", ("compose/compose.local.yaml", "compose.monitoring.yaml")),
         ):
             with self.subTest(profile=profile, overlays=overlays):
                 services = configuration(profile, overlays)
@@ -66,10 +66,10 @@ class BackendHealthTests(unittest.TestCase):
                 self.assertEqual((address.hostname, address.port, address.path),
                                  ("127.0.0.1", 8081, "/actuator/health"))
                 self.assertEqual(services["backend"]["environment"]["SPRING_PROFILES_ACTIVE"], profile)
-                if "compose.local.yaml" in overlays:
+                if "compose/compose.local.yaml" in overlays:
                     for database in ("db", "db-shared"):
                         self.assertEqual(services["backend"]["depends_on"][database]["condition"], "service_healthy")
-                if "compose.https.yaml" in overlays:
+                if "compose/compose.https.yaml" in overlays:
                     self.assertIn(("443", 8443), {(str(port["published"]), port["target"]) for port in services["frontend"]["ports"]})
                 if "compose.monitoring.yaml" in overlays:
                     self.assertTrue({"prometheus", "loki", "grafana", "caddy"}.issubset(services))

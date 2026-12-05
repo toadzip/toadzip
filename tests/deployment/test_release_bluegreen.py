@@ -36,7 +36,7 @@ class Runner:
         self.runtime = options.runtime
         self.directory = self.runtime / 'edge'
         self.config = self.directory / 'default.conf'
-        self.files = ['-f', 'compose.yaml', '-f', 'compose.bluegreen.yaml']
+        self.files = ['-f', 'compose.yaml', '-f', 'compose/compose.bluegreen.yaml']
         self.environment = {'FIXTURE_SECRET': 'never-log-this-fixture'}
         self.events = events
         self.failure = failure
@@ -330,7 +330,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn('default: false', text)
             self.assertIn('if [[ "$ALLOW_INCOMPATIBLE_SCHEMA" == true ]]; then special+=(--allow-incompatible-schema); fi', text)
             self.assertLess(text.index('special+=('), text.index('scripts/deploy/release-bluegreen.py'))
-            self.assertIn('--compose-override compose.notification-credentials.yaml \\\n            ${special[@]+"${special[@]}"}\n', text)
+            self.assertIn('--compose-override compose/compose.notification-credentials.yaml \\\n            ${special[@]+"${special[@]}"}\n', text)
             self.assertNotIn('docker compose up', text)
             self.assertNotIn('git pull', text)
             self.assertNotIn('git reset --hard', text)

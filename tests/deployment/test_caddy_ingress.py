@@ -18,7 +18,7 @@ FIXTURE = {'PRIMARY_DB_HOST': 'fixture', 'PRIMARY_DB_PASSWORD': 'fixture-only',
            'EDGE_NGINX_ASSET_DIR': '/tmp/ingress-fixture/assets'}
 
 
-def configuration(extra=None, files=('compose.yaml', 'compose.bluegreen.yaml', 'compose.caddy-server.yaml'), check=True):
+def configuration(extra=None, files=('compose.yaml', 'compose/compose.bluegreen.yaml', 'compose/compose.caddy-server.yaml'), check=True):
     command = ['docker', 'compose', '--env-file', '/dev/null']
     for file in files:
         command += ['-f', file]
@@ -81,11 +81,18 @@ class CaddyIngressTests(unittest.TestCase):
         self.assertNotIn(2019, {port['target'] for port in service['ports']})
 
     def test_local_caddy_configuration_is_unchanged(self):
-        services = json.loads(configuration(files=('compose.yaml', 'compose.caddy.yaml')).stdout)['services']
+        services = json.loads(configuration(files=('compose.yaml', 'compose/compose.caddy.yaml')).stdout)['services']
         ports = services['caddy']['ports']
         self.assertEqual(len(ports), 1)
         self.assertEqual((ports[0]['host_ip'], str(ports[0]['published']), ports[0]['target']), ('127.0.0.1', '18443', 443))
         self.assertTrue(services['frontend']['ports'])
+
+    def test_server_caddy_matches_local_caddy_except_ports_and_domains(self):
+        # compose.caddy-server.yaml copies the local caddy service instead of extending it.
+        local = json.loads(configuration(files=('compose.yaml', 'compose/compose.caddy.yaml')).stdout)['services']['caddy']
+        server = json.loads(configuration().stdout)['services']['caddy']
+        for key in ('image', 'volumes', 'restart'):
+            self.assertEqual(local[key], server[key], key)
 
     def test_edge_owns_management_port_on_explicit_address_without_legacy_conflict(self):
         services = json.loads(configuration({'BLUEGREEN_METRICS_BIND_ADDRESS': '10.1.0.8'}).stdout)['services']
@@ -97,7 +104,7 @@ class CaddyIngressTests(unittest.TestCase):
 
     def test_legacy_frontend_tls_is_not_retained_by_server_overlay(self):
         settings = configuration({'TOADZIP_TLS_DOMAIN': 'dev.bokduckbang.com', 'TOADZIP_TLS_GID': '42424'},
-            files=('compose.yaml', 'compose.https.yaml', 'compose.bluegreen.yaml', 'compose.caddy-server.yaml'))
+            files=('compose.yaml', 'compose/compose.https.yaml', 'compose/compose.bluegreen.yaml', 'compose/compose.caddy-server.yaml'))
         frontend = json.loads(settings.stdout)['services']['frontend']
         self.assertFalse(frontend.get('ports'))
         self.assertFalse(frontend.get('volumes'))

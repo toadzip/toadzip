@@ -34,7 +34,7 @@ Edge Nginx가 이 요청을 현재 API 요청을 받는 백엔드의 관리 포�
 |---|---|
 | 애플리케이션 서버 `.env`의 `BLUEGREEN_METRICS_BIND_ADDRESS` | 모니터링 서버가 접근하는 **애플리케이션 서버 자신의 사설 IP**다. 모니터링 서버 IP나 공개 IP, `0.0.0.0`을 넣지 않는다. 서버 overlay에서 필수이며 미설정 시 Compose 구성을 중단한다. 보안 그룹의 포트 소스도 모니터링 서버로 제한해야 한다. |
 | `MANAGEMENT_PORT` | 호스트 수집 포트다. 기본값 `8081`을 유지한다. 기존 Prometheus 대상과 다른 값으로 바꾸지 않는다. |
-| `compose.caddy-server.yaml` | Edge에 위 주소·포트를 연결하고 legacy `backend`의 호스트 `8080`·`8081` 포트는 공개하지 않는다. 컨테이너 내부 포트와 일반 로컬 Compose 구성은 유지한다. |
+| `compose/compose.caddy-server.yaml` | Edge에 위 주소·포트를 연결하고 legacy `backend`의 호스트 `8080`·`8081` 포트는 공개하지 않는다. 컨테이너 내부 포트와 일반 로컬 Compose 구성은 유지한다. |
 | `backend_metrics_active` | API용 `backend_active`와 같은 컨테이너를 가리키고 관리 포트만 `8081`을 사용한다. 배포·색상 전환·수동 롤백에서 두 경로를 하나의 설정 파일로 함께 바꾼다. |
 | 메트릭 전용 listener | `8081`에서 정확히 `/actuator/prometheus`만 전달하고 다른 경로는 404로 거부한다. 공개 HTTP·HTTPS 경로에 관리 API를 추가하지 않는다. |
 | `keepalive_timeout 0` | 메트릭 클라이언트 연결을 계속 유지하지 않아 전환 후 이전 worker에 수집 요청이 머무르는 것을 방지한다. |

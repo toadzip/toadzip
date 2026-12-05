@@ -29,7 +29,7 @@ VITE_NAVER_MAPS_CLIENT_ID=
 ## 실행
 
 ```shell
-docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait db db-shared backend frontend
+docker compose -f compose.yaml -f compose/compose.local.yaml up -d --build --wait db db-shared backend frontend
 ```
 
 새 빈 primary DB는 백엔드 시작 시 Flyway가 초기 스키마와 후속 마이그레이션을 적용한다.
@@ -61,7 +61,7 @@ RETURNING id, admin;
 백엔드와 PostgreSQL을 기동하고, 별도 터미널에서 프론트엔드 개발 서버를 실행한다.
 
 ```shell
-docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait db db-shared backend
+docker compose -f compose.yaml -f compose/compose.local.yaml up -d --build --wait db db-shared backend
 cd frontend
 npm ci
 npm run dev
@@ -82,7 +82,7 @@ npm run dev
 변경했다면 명령의 기본값도 같은 값으로 바꾼다.
 
 ```shell
-docker compose -f compose.yaml -f compose.local.yaml exec db \
+docker compose -f compose.yaml -f compose/compose.local.yaml exec db \
   psql -U "${PRIMARY_DB_USERNAME:-toadzip}" -d "${PRIMARY_DB_NAME:-toadzip}" -c '
     SELECT
       hc.id AS housing_complex_id,
@@ -110,7 +110,7 @@ docker compose -f compose.yaml -f compose.local.yaml exec db \
 채워야 한다. 이는 HTTPS용 값이 아니며 기본 앱 실행에는 필요 없다.
 
 ```shell
-docker compose -f compose.yaml -f compose.local.yaml -f compose.monitoring.yaml up -d alloy prometheus loki
+docker compose -f compose.yaml -f compose/compose.local.yaml -f compose.monitoring.yaml up -d alloy prometheus loki
 ```
 
 공통 네트워크에서 Alloy가 `http://loki:3100/loki/api/v1/push`로 전송한다.
@@ -128,11 +128,11 @@ docker compose -f compose.yaml -f compose.local.yaml -f compose.monitoring.yaml 
 기본 앱만 실행했다면 다음 명령을 사용한다. DB 볼륨을 보존하며 `-v`는 붙이지 않는다.
 
 ```shell
-docker compose -f compose.yaml -f compose.local.yaml down
+docker compose -f compose.yaml -f compose/compose.local.yaml down
 ```
 
 선택적 로그 수집까지 실행했다면 같은 프로젝트의 전체 로컬 구성을 함께 종료한다.
 
 ```shell
-docker compose -f compose.yaml -f compose.local.yaml -f compose.monitoring.yaml down
+docker compose -f compose.yaml -f compose/compose.local.yaml -f compose.monitoring.yaml down
 ```

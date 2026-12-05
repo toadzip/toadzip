@@ -130,7 +130,7 @@ lease가 만료되면 같은 발송이 재시도될 수 있다. 이전 토큰의
 
 로컬 검증 명령과 실제 백엔드 전환·복구 시험의 범위는 [배포 검증](../../tests/README.md#실제-백엔드-bluegreen-로컬-검증)을 따른다.
 운영에서는 두 이미지가 같은 구독·이벤트 계약을 사용하는지, 후보의 플래그와 ADC 마운트가
-실제로 전달되는지 확인한다. `compose.bluegreen.yaml`의 `extends`는 `compose.yaml`을 원본으로 하므로,
+실제로 전달되는지 확인한다. `compose/compose.bluegreen.yaml`의 `extends`는 `compose.yaml`을 원본으로 하므로,
 다른 overlay의 `backend`에만 추가한 설정이 Blue/Green에도 자동 적용된다고 가정하지 않는다.
 구버전과 혼용할 수 없는 DB 변경에는 앞의 별도 전환 절차를 적용한다.
 
@@ -161,12 +161,12 @@ frontend 빌드 인자로 전달한다. 공개 웹 설정을 바꾸면 frontend 
 
 워크로드 ID를 사용하면 기본 Compose만 사용한다. 관리되는 ADC 파일을 사용할 경우 저장소 밖의 절대 경로를
 `NOTIFICATION_FIREBASE_CREDENTIALS_FILE`로 지정하고 기존 Compose 명령에
-`-f compose.notification-credentials.yaml`을 추가한다. 예를 들어 `-f compose.yaml -f compose.https.yaml
--f compose.notification-credentials.yaml` 순서다. 이 overlay는 backend·backend-blue·backend-green에 같은 파일을 읽기 전용으로 마운트하며
+`-f compose/compose.notification-credentials.yaml`을 추가한다. 예를 들어 `-f compose.yaml -f compose/compose.https.yaml
+-f compose/compose.notification-credentials.yaml` 순서다. 이 overlay는 backend·backend-blue·backend-green에 같은 파일을 읽기 전용으로 마운트하며
 컨테이너 경로를 `GOOGLE_APPLICATION_CREDENTIALS`로 지정한다. backend UID 10001의 읽기 권한을 준비해야 한다.
 개발·운영 Actions는 이 overlay와 Caddy 서버 overlay를 기본으로 전달한다.
-수동 Blue/Green 배포는 `--compose-override compose.caddy-server.yaml
---compose-override compose.notification-credentials.yaml`을 전달한다.
+수동 Blue/Green 배포는 `--compose-override compose/compose.caddy-server.yaml
+--compose-override compose/compose.notification-credentials.yaml`을 전달한다.
 `.env`의 `COMPOSE_FILE`에만 추가하면 배포 도구가 이 파일을 사용하지 않는다.
 워크로드 ID로 전환해 파일 마운트가 필요 없어지면 Actions의 인증파일 옵션도 함께 변경한다.
 개인키 내용은 `.env`, 빌드 인자, frontend 이미지에 넣지 않는다.

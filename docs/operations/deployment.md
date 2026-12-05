@@ -58,11 +58,11 @@ Runner에는 Git·Bash·`flock`·Python 3·Docker Compose가 필요하다. 서�
 API와 메트릭 upstream이 같은 색상이어야 하며 서버 overlay가 요구하는 Edge 관리 포트가 없거나 다른 주소에
 연결돼 있으면 배포를 중단한다. 메트릭 경로와 접근 제한은 [모니터링 설정](monitoring.md#bluegreen-메트릭-수집)을 따른다.
 
-기존 `.env`의 `COMPOSE_FILE`은 이 명령에서 자동 적용하지 않는다. Actions는 `compose.yaml`·`compose.bluegreen.yaml`에
-`compose.caddy-server.yaml`·`compose.notification-credentials.yaml`을 명시적으로 추가한다.
+기존 `.env`의 `COMPOSE_FILE`은 이 명령에서 자동 적용하지 않는다. Actions는 `compose.yaml`·`compose/compose.bluegreen.yaml`에
+`compose/compose.caddy-server.yaml`·`compose/compose.notification-credentials.yaml`을 명시적으로 추가한다.
 서버에는 [Firebase 인증파일 경로와 읽기 권한](notifications.md#설정과-출시-순서)이 준비되어 있어야 한다.
 위 저장소 변수는 그 외 서버별 추가 설정에 사용하며, 기본 두 파일은 중복 등록하지 않아도 된다.
-이전 경로를 `*_BLUEGREEN_RUNTIME`이나 서버 `EDGE_NGINX_*`에 지정했다면 새 경로로 함께 변경한다. ADC 등 런타임 설정을 legacy `backend`에만 덧붙이는 overlay는
+이전 경로를 `*_BLUEGREEN_RUNTIME`이나 서버 `EDGE_NGINX_*`에 지정했다면 새 경로로 함께 변경한다. overlay는 `compose/` 아래에 있다. 서버 `.env`의 `COMPOSE_FILE`이나 `*_BLUEGREEN_COMPOSE_OVERRIDES`에 루트 경로(`compose.https.yaml` 등)를 적어 두었다면 `compose/compose.https.yaml`처럼 바꾼다. 바꾸지 않으면 서버의 `docker compose` 명령과 배포가 파일을 찾지 못한다. ADC 등 런타임 설정을 legacy `backend`에만 덧붙이는 overlay는
 두 색상에도 같은 필수 환경·마운트를 전달해야 한다. 누락·환경 프로필 불일치·후보 호스트 포트 공개는 사전 검사에서 거부한다.
 서버 인증정보는 GitHub 저장소 변수에 넣지 않고 기존 서버 파일·자격 관리 방식을 유지한다.
 
@@ -92,8 +92,8 @@ API와 메트릭 upstream이 같은 색상이어야 하며 서버 overlay가 요
 python3 -B scripts/deploy/release-bluegreen.py \
   --revision "$CI_COMMIT" --environment dev \
   --runtime "$runtime" --url "$BLUEGREEN_URL" --lock-fd 9 \
-  --compose-override compose.caddy-server.yaml \
-  --compose-override compose.notification-credentials.yaml
+  --compose-override compose/compose.caddy-server.yaml \
+  --compose-override compose/compose.notification-credentials.yaml
 ```
 
 - 환경별 Actions concurrency를 유지하고 진행 중인 배포를 취소하지 않는다. 배포 job 제한은 기존 30분이다.
@@ -174,8 +174,8 @@ SSH에서 직접 수행해야 할 때는 저장소 루트에서 다음을 실행
 python3 -B scripts/deploy/rollback-bluegreen.py \
   --target-revision <직전_성공_배포의_40자리_SHA> \
   --environment dev --url https://dev.bokduckbang.com \
-  --compose-override compose.caddy-server.yaml \
-  --compose-override compose.notification-credentials.yaml
+  --compose-override compose/compose.caddy-server.yaml \
+  --compose-override compose/compose.notification-credentials.yaml
 ```
 
 ## DB 전환·계약 변경이 필요한 특별 배포
