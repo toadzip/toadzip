@@ -21,8 +21,8 @@ HTTPS 요청을 받는다. 브라우저의 `/api` 요청은 기존처럼 Nginx�
 | Git | Compose 설정, `frontend/nginx/`의 HTTP·HTTPS·공통 요청 처리 설정, 갱신 후 Nginx 반영 스크립트, 이 문서 |
 | 각 EC2 | 실제 `.env`, `/var/www/certbot` 확인 파일, `/etc/letsencrypt` 인증서·개인키, 전용 권한 그룹, 설치된 갱신 스크립트와 자동 갱신 일정 |
 
-최초 발급은 `compose.yaml`과 `compose.certbot.yaml`, 발급 후 정상 운영은
-`compose.yaml`과 `compose.https.yaml`을 사용한다. HTTPS 설정에도 확인 파일 경로가
+최초 발급은 `compose.yaml`과 `compose/compose.certbot.yaml`, 발급 후 정상 운영은
+`compose.yaml`과 `compose/compose.https.yaml`을 사용한다. HTTPS 설정에도 확인 파일 경로가
 있으므로 정상 운영에서 파일 세 개를 함께 지정하지 않는다. 인증서·개인키·실제
 `.env`는 Git에 넣지 않는다.
 
@@ -95,9 +95,9 @@ EC2에 폴더를 만들고, Nginx가 이 폴더를 읽을 수 있도록 연결�
 
 ```shell
 sudo install -d -o root -g root -m 0755 /var/www/certbot/.well-known/acme-challenge
-sudo docker compose -f compose.yaml -f compose.certbot.yaml config --quiet
-sudo docker compose -f compose.yaml -f compose.certbot.yaml build frontend
-sudo docker compose -f compose.yaml -f compose.certbot.yaml up -d --no-deps frontend
+sudo docker compose -f compose.yaml -f compose/compose.certbot.yaml config --quiet
+sudo docker compose -f compose.yaml -f compose/compose.certbot.yaml build frontend
+sudo docker compose -f compose.yaml -f compose/compose.certbot.yaml up -d --no-deps frontend
 ```
 
 새 Nginx 설정은 이미지에 포함되므로 첫 적용 때 `build frontend`가 필요하다.
@@ -181,7 +181,7 @@ getent group toadzip-tls | cut -d: -f3
 ```dotenv
 TOADZIP_TLS_DOMAIN=dev.bokduckbang.com
 TOADZIP_TLS_GID=조회한_그룹_번호
-COMPOSE_FILE=compose.yaml:compose.https.yaml
+COMPOSE_FILE=compose.yaml:compose/compose.https.yaml
 SESSION_COOKIE_SECURE=true
 ADMIN_CORS_ALLOWED_ORIGIN=https://dev.bokduckbang.com
 ```
@@ -302,8 +302,8 @@ Nginx 설정은 이미지에 포함되며 HTTPS 설정은 컨테이너 시작 �
 ```shell
 cp -p "$toadzip_https_backup/.env" .env
 chmod 600 .env
-sudo docker compose -f compose.yaml -f compose.certbot.yaml up -d --no-deps backend
-sudo docker compose -f compose.yaml -f compose.certbot.yaml up -d --no-deps frontend
+sudo docker compose -f compose.yaml -f compose/compose.certbot.yaml up -d --no-deps backend
+sudo docker compose -f compose.yaml -f compose/compose.certbot.yaml up -d --no-deps frontend
 ```
 
 이는 새 이미지의 HTTP 구성으로 돌아가는 절차다. 이미지 자체 문제라면 보관한

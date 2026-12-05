@@ -37,7 +37,8 @@ class ReleaseCheck(module.DrainCheck):
         (source / 'scripts/deploy').mkdir(parents=True)
         for name in ('bluegreen.py', 'release-bluegreen.py', 'rollback-bluegreen.py'):
             shutil.copyfile(ROOT / 'scripts/deploy' / name, source / 'scripts/deploy' / name)
-        for name in ('compose.yaml', 'compose.bluegreen.yaml'):
+        (source / 'compose').mkdir()
+        for name in ('compose.yaml', 'compose/compose.bluegreen.yaml'):
             shutil.copyfile(ROOT / name, source / name)
         (source / 'frontend/nginx').mkdir(parents=True)
         shutil.copyfile(ROOT / 'frontend/nginx/api-disabled.conf', source / 'frontend/nginx/api-disabled.conf')

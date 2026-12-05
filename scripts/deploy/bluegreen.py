@@ -110,7 +110,7 @@ class Deployment:
             raise DeploymentError("Use a runtime copy, not the tracked Nginx configuration")
         self.environment = dict(os.environ, EDGE_NGINX_CONF_DIR=str(self.directory),
                                 EDGE_NGINX_ASSET_DIR=str(self.assets))
-        self.files = ["-f", "compose.yaml", "-f", "compose.bluegreen.yaml"]
+        self.files = ["-f", "compose.yaml", "-f", "compose/compose.bluegreen.yaml"]
         for overlay in options.compose_override:
             self.files.extend(["-f", str(overlay.resolve(strict=True))])
         self.edge = None

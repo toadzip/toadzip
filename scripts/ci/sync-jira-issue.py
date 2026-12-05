@@ -94,7 +94,8 @@ def open_ticket(issue, jira, github, repository, jira_url, log):
         github.request("PATCH", path, {"title": f"[{key}] {issue['title']}"[:GITHUB_TITLE_LIMIT]})
         github.request("POST", f"{path}/comments", {"body": (
             f"Jira 티켓 [{key}]({jira_url.rstrip('/')}/browse/{key})를 만들었습니다.\n\n"
-            f"브랜치는 `<type>/{key}-<영문-설명>`, PR 제목 앞에는 `[{key}]`를 붙입니다.")})
+            f"브랜치는 `feature/{key}-<영문-설명>`(운영 긴급 수정은 `hotfix/{key}-<영문-설명>`), "
+            f"PR 제목 앞에는 `[{key}]`를 붙입니다.")})
     except OSError as error:
         # 다시 실행하면 티켓이 또 생기므로, 만든 키를 남겨 손으로 이슈 제목에 붙이게 한다.
         raise SyncError(f"{key}를 만들었지만 이슈에 반영하지 못했습니다. 다시 실행하지 말고 "

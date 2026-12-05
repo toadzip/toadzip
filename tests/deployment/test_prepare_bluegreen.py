@@ -107,7 +107,7 @@ class PrepareTests(unittest.TestCase):
         with self.assertRaisesRegex(bluegreen.DeploymentError, 'tracked configuration'):
             module.prepare(ROOT / 'infra/nginx', self.source)
         for path in ('scripts/deploy/bluegreen.py', 'scripts/deploy/release-bluegreen.py', 'scripts/deploy/rollback-bluegreen.py',
-                     'compose.yaml', 'compose.caddy-server.yaml', '.github/workflows/rollback.yml',
+                     'compose.yaml', 'compose/compose.caddy-server.yaml', '.github/workflows/rollback.yml',
                      '.github/workflows/deploy-dev.yml', '.github/workflows/deploy-prod.yml'):
             self.assertNotIn('.local/', (ROOT / path).read_text(), path)
 

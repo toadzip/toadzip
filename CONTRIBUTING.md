@@ -10,31 +10,34 @@
 | 티켓 | Jira | `TZ-123` | 진행 상태와 보드 |
 | PR | GitHub | `#34` | 코드 변경과 리뷰 |
 
-티켓 상태는 다음처럼 바뀐다. 브랜치를 만들면 진행 중, PR을 열면 검토 중, `develop`에 병합하면 검증 중이다(Jira 자동화). 확인이 끝나면 이슈를 닫아 완료로 옮기고, 다시 열면 해야 할 일로 돌아간다. 기본 브랜치는 작업 PR이 향하는 `develop`이다. `Closes #12`를 쓰면 `develop`에 병합되는 순간 이슈가 닫혀 티켓이 검증 중을 건너뛰고 완료로 가므로, PR 본문에는 `Refs #12`를 적고 이슈는 확인한 사람이 닫는다.
+티켓 상태는 다음처럼 바뀐다. 브랜치를 만들면 진행 중, PR을 열면 검토 중이다(Jira 자동화). 기본 브랜치는 작업 PR이 향하는 `develop`이고, PR 본문에 `Closes #12`를 적으면 `develop`에 병합될 때 이슈가 자동으로 닫혀 티켓이 완료로 간다. 다시 열면 해야 할 일로 돌아간다. `main`으로 병합하는 hotfix PR은 기본 브랜치가 아니라 이슈가 자동으로 닫히지 않으므로, 병합 뒤 이슈를 직접 닫는다.
 
 Jira에서 직접 만든 티켓과 쓰기 권한이 없는 사람이 연 이슈는 서로 이어지지 않는다. 구성원은 이슈로 작업을 시작하고, 외부 제보는 구성원이 내용을 옮겨 새 이슈로 연다. '계획 안 함'으로 닫은 이슈도 티켓은 완료로 옮겨진다. 연동이 실패하면 job을 다시 실행하지 말고, 로그에 남은 키를 이슈 제목 앞에 직접 붙인다(다시 실행하면 티켓이 또 생긴다). 아래 `TZ-123`은 형식 예시이며 번호를 추측하지 않고 실제 발급된 키를 쓴다.
 
 ## 브랜치 생성
 
-| 브랜치 | 용도 | 병합·배포 |
+| 브랜치 | 용도 | 따는 곳 → 병합 대상 |
 | --- | --- | --- |
-| `main` | 운영 릴리스 | 운영 서버 배포 |
-| `develop` | 통합 개발 | 개발 서버 배포 |
-| `<type>/TZ-<번호>-<short-description>` | Jira 티켓 작업 | `develop`에 merge commit으로 병합 |
+| `main` | 운영 릴리스, 운영 서버 배포 | — |
+| `develop` | 통합 개발, 개발 서버 배포 | 릴리스 때 `main`으로 병합 |
+| `feature/TZ-<번호>-<short-description>` | 기능·수정·문서 등 일반 작업 | `develop` → `develop` |
+| `hotfix/TZ-<번호>-<short-description>` | 운영 긴급 수정 | `main` → `main`, 병합 뒤 `main`을 `develop`으로 병합 |
 
-브랜치를 만들기 전에 최신 `develop`을 명시적으로 가져온다. checkout 훅은 원격 fetch나 merge를 실행하지 않는다.
+브랜치를 만들기 전에 기준 브랜치의 최신 커밋을 명시적으로 가져온다. checkout 훅은 원격 fetch나 merge를 실행하지 않는다.
 
 ```bash
 git switch develop
 git pull --ff-only origin develop
-git switch -c feat/TZ-123-eligibility-result
+git switch -c feature/TZ-123-eligibility-result
 ```
 
-타입은 아래 커밋 타입과 같고, 설명은 짧은 영문 kebab-case다. Jira 키는 발급된 `TZ-` 키를 대문자 그대로 쓰며, 키 없는 작업 브랜치는 허용하지 않는다. 이전 저장소에서 옮겨 온 `fix/698-flaky-condition-nudge-test` 같은 숫자 브랜치만 병합될 때까지 허용한다. `codex/` 등 도구가 자동으로 붙인 접두어는 작업 타입으로 사용하지 않는다.
+작업의 종류(feat·fix·docs 등)는 브랜치가 아니라 커밋과 PR 제목의 타입으로 나타낸다. 설명은 짧은 영문 kebab-case다. Jira 키는 발급된 `TZ-` 키를 대문자 그대로 쓰며, 키 없는 작업 브랜치는 허용하지 않는다. 이전 저장소에서 옮겨 온 `fix/698-flaky-condition-nudge-test` 같은 숫자 브랜치만 병합될 때까지 feature 브랜치로 취급한다. `codex/` 등 도구가 자동으로 붙인 접두어는 쓰지 않는다.
 
-`main`과 `develop`에는 직접 push하지 않는다. 작업이 병합되면 작업 브랜치를 삭제하고 다음 작업은 최신 `develop`에서 시작한다.
+운영에서만 급히 고쳐야 하는 문제는 `main`에서 hotfix 브랜치를 따서 `main`으로 PR을 연다. 병합되면 같은 수정이 다음 릴리스에서 빠지지 않도록 `main` → `develop` PR을 열어 병합한다(예: `chore(release): 핫픽스 develop 반영`). `develop`에 아직 운영에 내보내지 않은 변경이 쌓여 있어도 hotfix는 그 변경 없이 나간다. 역반영 PR이 충돌하면 GitHub 화면에서 풀지 않는다(해결 커밋이 보호된 `main`에 쓰인다). `main`에서 `feature/TZ-<번호>-<설명>` 브랜치를 따서 `develop`을 merge해 충돌을 풀고, 그 브랜치를 `develop`으로 PR한다.
 
-다른 작업 브랜치를 대상으로 하는 stacked PR도 허용한다. 상위 PR이 병합되면 하위 PR의 대상을 `develop`으로 바꾼다. merge commit은 상위 커밋을 그대로 남기므로 rebase할 필요는 없다. 새 변경만 포함됐는지 다시 확인한다.
+`main`과 `develop`에는 직접 push할 수 없다(브랜치 보호). 작업이 병합되면 작업 브랜치를 삭제하고 다음 작업은 최신 `develop`에서 시작한다.
+
+다른 feature 브랜치를 대상으로 하는 stacked PR도 허용한다. 상위 PR이 병합되면 하위 PR의 대상을 `develop`으로 바꾼다. merge commit은 상위 커밋을 그대로 남기므로 rebase할 필요는 없다. 새 변경만 포함됐는지 다시 확인한다.
 
 ## 로컬 작업 자료
 
@@ -97,7 +100,7 @@ refactor: Git 규칙과 스크립트 배치 정리
 [TZ-124] fix(auth): 로그인 실패 처리
 ```
 
-Jira 키가 포함된 브랜치의 PR 제목은 **같은 키를 대괄호로 감싸 맨 앞에** 붙인다. 이슈 제목과 같은 자리라 목록에서 키로 바로 찾을 수 있다. 예를 들어 `feat/TZ-123-eligibility-result`의 PR 제목에는 `[TZ-123]`이 필요하다. 이전 저장소에서 옮겨 온 숫자 브랜치에는 키를 요구하지 않는다.
+Jira 키가 포함된 브랜치의 PR 제목은 **같은 키를 대괄호로 감싸 맨 앞에** 붙인다. 이슈 제목과 같은 자리라 목록에서 키로 바로 찾을 수 있다. 예를 들어 `feature/TZ-123-eligibility-result`의 PR 제목에는 `[TZ-123]`이 필요하다. 이전 저장소에서 옮겨 온 숫자 브랜치에는 키를 요구하지 않는다.
 
 작업 중 커밋은 리뷰 가능한 크기로 나눈다. merge commit으로 병합하므로 작업 커밋도 `develop` 이력에 그대로 남는다. 그래서 `wip`, `fix typo` 같은 커밋은 PR을 올리기 전에 의미 있는 단위로 정리한다. 커밋 형식이 달라도 병합을 막지 않고 경고만 표시한다. 개별 커밋을 Jira에서 추적해야 할 때만 커밋에도 키를 넣는다. PR 단위의 제목과 Jira 연결은 PR과 병합 커밋에서 확인한다.
 
@@ -117,18 +120,20 @@ python3 -B tests/ci/test_conventions.py
 
 ## PR 작성과 병합
 
-[PR 템플릿](.github/PULL_REQUEST_TEMPLATE.md)에 목적·변경 결과·검증을 적는다. 작업 PR에는 이슈 번호(`Refs #12`)를 적는다. 티켓은 PR 제목 앞의 `[TZ-123]`으로 이어지므로 본문에 따로 적지 않는다.
+[PR 템플릿](.github/PULL_REQUEST_TEMPLATE.md)에 목적·변경 결과·검증을 적는다. 작업 PR에는 닫을 이슈 번호(`Closes #12`)를 적는다. 티켓은 PR 제목 앞의 `[TZ-123]`으로 이어지므로 본문에 따로 적지 않는다.
 
-PR 하나는 독립적으로 검증하고 되돌릴 수 있는 변경 하나를 담는다. 1명 이상의 리뷰와 관련 검증을 통과한 뒤 병합한다.
+PR 하나는 독립적으로 검증하고 되돌릴 수 있는 변경 하나를 담는다. 관련 검증을 통과하고 리뷰를 받은 뒤 병합한다.
 
 | PR | 병합 방식 | 남기는 이력 |
 | --- | --- | --- |
-| 작업 브랜치 → `develop` 또는 상위 작업 브랜치 | Create a merge commit | 작업 커밋과 병합 지점 보존 |
+| `feature/*` → `develop` 또는 상위 feature 브랜치 | Create a merge commit | 작업 커밋과 병합 지점 보존 |
 | `develop` → `main` | Create a merge commit | 통합 이력과 릴리스 병합 지점 보존 |
+| `hotfix/*` → `main` | Create a merge commit | 긴급 수정과 병합 지점 보존 |
+| `main` → `develop` | Create a merge commit | hotfix를 개발 이력에 되돌려 넣음 |
 
-릴리스 PR에는 개별 Jira 키를 요구하지 않는다. 예: `chore(release): develop 변경사항 운영 반영`. 릴리스 PR도 merge commit으로 병합한다.
+릴리스 PR(`develop` → `main`)과 hotfix 역반영 PR(`main` → `develop`)에는 개별 Jira 키를 요구하지 않는다. 예: `chore(release): develop 변경사항 운영 반영`.
 
-모든 PR은 merge commit으로 병합한다. 저장소 설정은 merge commit만 허용하고(squash·rebase merge 끔), 병합 커밋 제목은 PR 제목, 본문은 PR 본문을 쓴다. 병합한 작업을 되돌릴 때는 병합 커밋을 `git revert -m 1 <병합 커밋>`으로 되돌린다. `main`·`develop`의 PR·필수 검사·리뷰 요구는 GitHub 브랜치 보호 설정으로 관리한다. Convention Check는 병합 버튼의 선택이나 브랜치 보호 설정 자체를 강제하지 않는다.
+모든 PR은 merge commit으로 병합한다. 저장소 설정은 merge commit만 허용하고(squash·rebase merge 끔), 병합 커밋 제목은 PR 제목, 본문은 PR 본문을 쓴다. 병합한 작업을 되돌릴 때는 병합 커밋을 `git revert -m 1 <병합 커밋>`으로 되돌린다. `main`·`develop`은 GitHub 저장소 규칙(ruleset `protect-main-develop`)으로 보호한다. 두 브랜치는 PR로만 바꿀 수 있고 강제 push와 삭제가 막히며, merge commit만 허용한다. 병합 전에 Convention Check·Backend Check·Frontend Check가 통과해야 하고 리뷰 대화는 모두 해결돼야 한다. 쓰기 권한자가 한 명이라 필수 승인 수는 0이며, 쓰기 권한자가 둘 이상이 되면 1로 올린다. 관리자도 규칙을 건너뛸 수 없다.
 
 ## 테스트 및 검증
 

@@ -36,7 +36,7 @@ class PullRequestTests(unittest.TestCase):
             "develop", "fix/698-flaky-condition-nudge-test", "fix: 테스트 안정화 (#698)"))
 
     def test_accepts_matching_jira_key(self):
-        self.assertEqual([], conventions.pr_errors("develop", "feat/TZ-123-login", "[TZ-123] feat(auth): 로그인 추가"))
+        self.assertEqual([], conventions.pr_errors("develop", "feature/TZ-123-login", "[TZ-123] feat(auth): 로그인 추가"))
 
     def test_requires_exact_jira_key_at_start_of_title(self):
         for title in (
@@ -50,15 +50,21 @@ class PullRequestTests(unittest.TestCase):
             "[TZ-123]feat: 로그인 추가",
             "[TZ-123] 로그인 추가",
         ):
-            self.assertTrue(conventions.pr_errors("develop", "feat/TZ-123-login", title), title)
+            self.assertTrue(conventions.pr_errors("develop", "feature/TZ-123-login", title), title)
 
     def test_accepts_stacked_pull_request(self):
         self.assertEqual([], conventions.pr_errors(
-            "feat/TZ-123-login", "fix/TZ-124-login-error", "[TZ-124] fix(auth): 오류 처리"))
+            "feature/TZ-123-login", "feature/TZ-124-login-error", "[TZ-124] fix(auth): 오류 처리"))
+
+    def test_accepts_stacked_pull_request_onto_legacy_branch(self):
+        self.assertEqual([], conventions.pr_errors(
+            "fix/698-flaky-condition-nudge-test", "feature/TZ-1-flaky-retry", "[TZ-1] fix: 재시도 정리"))
 
     def test_rejects_stacked_pull_request_onto_branch_without_key(self):
         self.assertTrue(conventions.pr_errors(
-            "refactor/git-conventions", "fix/TZ-124-login-error", "[TZ-124] fix(auth): 오류 처리"))
+            "refactor/git-conventions", "feature/TZ-124-login-error", "[TZ-124] fix(auth): 오류 처리"))
+        self.assertTrue(conventions.pr_errors(
+            "hotfix/TZ-123-login", "feature/TZ-124-login-error", "[TZ-124] fix(auth): 오류 처리"))
 
     def test_accepts_release_without_ticket(self):
         self.assertEqual([], conventions.pr_errors("main", "develop", "chore(release): 운영 반영"))
@@ -66,25 +72,42 @@ class PullRequestTests(unittest.TestCase):
     def test_rejects_release_to_other_base(self):
         self.assertTrue(conventions.pr_errors("feat/login", "develop", "chore(release): 반영"))
 
+    def test_accepts_hotfix_from_main_and_its_back_merge(self):
+        self.assertEqual([], conventions.pr_errors("main", "hotfix/TZ-130-login-crash", "[TZ-130] fix(auth): 로그인 오류 수정"))
+        self.assertEqual([], conventions.pr_errors("develop", "main", "chore(release): 핫픽스 develop 반영"))
+
+    def test_rejects_hotfix_to_other_base_and_main_to_other_base(self):
+        for base in ("develop", "feature/TZ-123-login"):
+            self.assertTrue(conventions.pr_errors(base, "hotfix/TZ-130-login-crash", "[TZ-130] fix: 오류 수정"), base)
+        self.assertTrue(conventions.pr_errors("feature/TZ-123-login", "main", "chore(release): 반영"))
+        self.assertTrue(conventions.pr_errors("develop", "main", "핫픽스 반영"))
+        self.assertTrue(conventions.pr_errors("main", "hotfix/TZ-130-login-crash", "fix: 오류 수정"))
+
     def test_rejects_invalid_branch_names(self):
         for head in (
             "refactor/git-conventions",
-            "feat/TX-123-login",
-            "feat/tz-123-login",
-            "feat/TZ-123-Login",
-            "feat/login-TZ-123",
+            "feat/TZ-123-login",
+            "fix/TZ-123-login",
+            "features/TZ-123-login",
+            "release/TZ-123-login",
+            "feature/login",
+            "hotfix/TZ-123",
+            "feature/TX-123-login",
+            "feature/tz-123-login",
+            "feature/TZ-123-Login",
+            "feature/login-TZ-123",
             "feat/5-login",
             "fix/698-flaky-test",
             "codex/login",
             "chore-55-db-host",
-            "feat/TZ-0-login",
+            "feature/TZ-0-login",
             "feat/TZ-123",
-            "fix/login--error",
+            "feature/TZ-1-login--error",
         ):
             self.assertTrue(conventions.pr_errors("develop", head, "fix: 오류 수정"), head)
 
     def test_rejects_work_branch_to_main(self):
-        self.assertTrue(conventions.pr_errors("main", "ci/TZ-1-convention-check", "[TZ-1] ci: 규칙 검사 정리"))
+        self.assertTrue(conventions.pr_errors("main", "feature/TZ-1-convention-check", "[TZ-1] ci: 규칙 검사 정리"))
 
     def test_commit_format_issues_are_warnings(self):
         self.assertEqual(2, len(conventions.commit_warnings(["fix: typo", "wip", "fix typo"])))
@@ -103,7 +126,7 @@ class PullRequestCliTests(unittest.TestCase):
         self.assertIn("TZ-번호", result.stderr)
 
     def test_valid_jira_pull_request_exits_successfully(self):
-        result = self.run_pr("develop", "feat/TZ-123-login", "[TZ-123] feat: 로그인 추가")
+        result = self.run_pr("develop", "feature/TZ-123-login", "[TZ-123] feat: 로그인 추가")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("convention check passed", result.stdout)
 
@@ -113,7 +136,7 @@ class PullRequestCliTests(unittest.TestCase):
             ("develop", "feat: 로그인 추가"),
             ("develop", "[TZ-12] feat: 로그인 추가"),
         ):
-            result = self.run_pr(base, "feat/TZ-123-login", title)
+            result = self.run_pr(base, "feature/TZ-123-login", title)
             self.assertEqual(1, result.returncode, result.stdout)
             self.assertIn("convention check failed", result.stderr)
 
@@ -125,9 +148,13 @@ class PullRequestCliTests(unittest.TestCase):
             git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'base')
             base = git('rev-parse', 'HEAD')
             git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'wip')
-            result = self.run_pr('develop', 'feat/TZ-1-login', '[TZ-1] feat: 로그인 추가', '--commits', base + '..HEAD', cwd=folder)
+            result = self.run_pr('develop', 'feature/TZ-1-login', '[TZ-1] feat: 로그인 추가', '--commits', base + '..HEAD', cwd=folder)
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertIn('::warning', result.stdout)
+            # Release and hotfix back-merge PRs carry other people's commits, so they are not warned.
+            result = self.run_pr('develop', 'main', 'chore(release): 핫픽스 develop 반영', '--commits', base + '..HEAD', cwd=folder)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertNotIn('::warning', result.stdout)
 
 
 class CommitMessageHookTests(unittest.TestCase):

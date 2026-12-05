@@ -113,7 +113,7 @@ class BackendCheck:
         return self.command(['docker', *arguments]).stdout.strip()
 
     def compose(self, *arguments, broken=False, check=True):
-        files = ['-f', 'compose.yaml', '-f', 'compose.bluegreen.yaml', '-f', str(self.fixture)]
+        files = ['-f', 'compose.yaml', '-f', 'compose/compose.bluegreen.yaml', '-f', str(self.fixture)]
         if broken:
             files += ['-f', str(self.broken)]
         return self.command(['docker', 'compose', '--env-file', '/dev/null', '--project-name',

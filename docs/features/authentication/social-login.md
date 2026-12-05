@@ -73,7 +73,7 @@ USER_OAUTH_FAILURE_URL=http://localhost/explore?login=failed
 전체 프로젝트를 다시 빌드해 실행한다.
 
 ~~~shell
-docker compose -f compose.yaml -f compose.local.yaml \
+docker compose -f compose.yaml -f compose/compose.local.yaml \
   up --detach --build --wait db db-shared backend frontend
 ~~~
 

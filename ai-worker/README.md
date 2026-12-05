@@ -23,16 +23,16 @@ Postgres `ai_jobs` 작업 큐를 처리하는 Python 워커다. Spring은 작업
 
 ## 실행
 
-로컬 DB(`compose.local.yaml`)에 역할을 한 번 만든다.
+로컬 DB(`compose/compose.local.yaml`)에 역할을 한 번 만든다.
 
 ```bash
-docker compose -f compose.yaml -f compose.local.yaml exec -T db psql -U toadzip -d toadzip < infra/db/create-ai-worker-role.sql
-docker compose -f compose.yaml -f compose.local.yaml exec db psql -U toadzip -d toadzip -c '\password toadzip_ai_worker'
+docker compose -f compose.yaml -f compose/compose.local.yaml exec -T db psql -U toadzip -d toadzip < infra/db/create-ai-worker-role.sql
+docker compose -f compose.yaml -f compose/compose.local.yaml exec db psql -U toadzip -d toadzip -c '\password toadzip_ai_worker'
 ```
 
 공급표는 표 셀 구조로 코드가 묶고(`supply_grouping`), 수량 열의 뜻을 Jev로 확인한 경우에만 공급 단계 모델 호출을 생략한다(`jev`). `TYPESAFE_API_KEY`가 없거나 코드가 표 구조를 확신하지 못하면 공급표는 모델 단계로 처리한다.
 
-컨테이너로 띄우려면 `.env`에 `AI_WORKER_DB_PASSWORD`·`ANTHROPIC_API_KEY`(선택 `TYPESAFE_API_KEY`)를 넣고 `docker compose -f compose.yaml -f compose.local.yaml --profile ai-worker up -d ai-worker`를 실행한다. 직접 띄울 때는 다음과 같다.
+컨테이너로 띄우려면 `.env`에 `AI_WORKER_DB_PASSWORD`·`ANTHROPIC_API_KEY`(선택 `TYPESAFE_API_KEY`)를 넣고 `docker compose -f compose.yaml -f compose/compose.local.yaml --profile ai-worker up -d ai-worker`를 실행한다. 직접 띄울 때는 다음과 같다.
 
 ```bash
 cd ai-worker

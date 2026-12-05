@@ -46,6 +46,26 @@ def configuration(extra=None, overlays=()):
 
 
 class NotificationEnvironmentTests(unittest.TestCase):
+    def test_credentials_overlay_keeps_bluegreen_backends_except_credentials(self):
+        # The credentials overlay copies backend-blue/green instead of extending compose.bluegreen.yaml.
+        images = {'BACKEND_BLUE_IMAGE': 'fixture-blue:1', 'BACKEND_GREEN_IMAGE': 'fixture-green:1',
+                  'NOTIFICATION_FIREBASE_CREDENTIALS_FILE': '/tmp/fixture-adc.json'}
+        plain = configuration(images, ('compose/compose.bluegreen.yaml',))
+        for overlays in ((), ('compose/compose.bluegreen.yaml', 'compose/compose.caddy-server.yaml')):
+            with self.subTest(overlays=overlays):
+                mounted = configuration({**images, 'BLUEGREEN_METRICS_BIND_ADDRESS': '10.0.0.1',
+                                         'TOADZIP_CADDY_DOMAIN': 'fixture.example.invalid'},
+                                        (*overlays, 'compose/compose.notification-credentials.yaml'))
+                for name in ('backend-blue', 'backend-green'):
+                    actual = dict(mounted[name])
+                    actual['environment'] = {key: value for key, value in actual['environment'].items()
+                                             if key != 'GOOGLE_APPLICATION_CREDENTIALS'}
+                    actual['volumes'] = [volume for volume in actual.get('volumes', [])
+                                         if volume['target'] != '/run/secrets/notification-firebase-adc.json']
+                    expected = dict(plain[name])
+                    expected.setdefault('volumes', [])
+                    self.assertEqual(expected, actual, name)
+
     def test_disabled_by_default_without_firebase_credentials(self):
         services = configuration()
         self.assertEqual(services['frontend']['build']['args'].get('VITE_NOTIFICATION_PUSH_ENABLED'), 'false')
@@ -68,7 +88,7 @@ class NotificationEnvironmentTests(unittest.TestCase):
 
     def test_optional_credentials_are_mounted_read_only_only_on_backend(self):
         services = configuration({'NOTIFICATION_FIREBASE_CREDENTIALS_FILE': '/tmp/fixture-adc.json'},
-                                 ('compose.notification-credentials.yaml',))
+                                 ('compose/compose.notification-credentials.yaml',))
         target = '/run/secrets/notification-firebase-adc.json'
         self.assertEqual(services['backend']['environment']['GOOGLE_APPLICATION_CREDENTIALS'], target)
         mount = next(volume for volume in services['backend']['volumes'] if volume['target'] == target)
@@ -84,8 +104,8 @@ class NotificationEnvironmentTests(unittest.TestCase):
                                   'BLUEGREEN_METRICS_BIND_ADDRESS': '127.0.0.1',
                                   'SPRING_PROFILES_ACTIVE': 'dev',
                                   'NOTIFICATION_FIREBASE_CREDENTIALS_FILE': '/tmp/fixture-adc.json'},
-                                 ('compose.bluegreen.yaml', 'compose.caddy-server.yaml',
-                                  'compose.notification-credentials.yaml'))
+                                 ('compose/compose.bluegreen.yaml', 'compose/compose.caddy-server.yaml',
+                                  'compose/compose.notification-credentials.yaml'))
         target = '/run/secrets/notification-firebase-adc.json'
         base = services['backend']
         for color in ('blue', 'green'):
@@ -115,14 +135,14 @@ class NotificationEnvironmentTests(unittest.TestCase):
                 arguments = shlex.split(command.replace(chr(92) + chr(10), ' '))
                 overlays = [arguments[index + 1] for index, argument in enumerate(arguments)
                             if argument == '--compose-override']
-                self.assertIn('compose.caddy-server.yaml', overlays)
-                self.assertIn('compose.notification-credentials.yaml', overlays)
+                self.assertIn('compose/compose.caddy-server.yaml', overlays)
+                self.assertIn('compose/compose.notification-credentials.yaml', overlays)
                 services = configuration({**SERVER_PUSH,
                                           'SPRING_PROFILES_ACTIVE': environment,
                                           'TOADZIP_CADDY_DOMAIN': 'notification.example.invalid',
                                           'BLUEGREEN_METRICS_BIND_ADDRESS': '127.0.0.1',
                                           'NOTIFICATION_FIREBASE_CREDENTIALS_FILE': '/tmp/fixture-adc.json'},
-                                         ('compose.bluegreen.yaml', *overlays))
+                                         ('compose/compose.bluegreen.yaml', *overlays))
                 base = services['backend']
                 for color in ('blue', 'green'):
                     candidate = services['backend-' + color]
