@@ -18,5 +18,5 @@
 
 ## 관련 문서
 
-[용어](../../../GLOSSARY.md) · [DB 전환·복구 절차](../../operations/database/eligibility-upgrade.md) ·
+[용어](overview.md#용어) · [DB 전환·복구 절차](../../operations/database/eligibility-upgrade.md) ·
 [문서 작성·관리 규칙](../../development/documentation.md)
