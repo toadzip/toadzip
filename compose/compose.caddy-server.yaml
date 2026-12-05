@@ -29,9 +29,14 @@ services:
           create_host_path: false
 
   caddy:
-    extends:
-      file: compose.caddy.yaml
-      service: caddy
+    # compose.caddy.yaml(로컬)와 같은 이미지·설정에 운영 포트를 연다. extends로 끌어오면
+    # 그 파일의 상대 경로가 compose/ 기준으로 풀려 Caddyfile을 찾지 못한다.
+    image: caddy:2
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - toadzip_caddy_data:/data
+      - toadzip_caddy_config:/config
+    restart: unless-stopped
     environment:
       TOADZIP_CADDY_DOMAIN: "${TOADZIP_CADDY_DOMAIN:?Set the application server domain}"
       TOADZIP_CADDY_REDIRECT_DOMAIN: "${TOADZIP_CADDY_REDIRECT_DOMAIN:-}"

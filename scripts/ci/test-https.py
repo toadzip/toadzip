@@ -61,7 +61,7 @@ def check_compose():
     local = json.loads(compose().stdout)["services"]["frontend"]
     require(not local.get("volumes") and not local.get("group_add"),
             "Local frontend must not require host certificate files or groups")
-    bootstrap = json.loads(compose("compose.certbot.yaml").stdout)["services"]["frontend"]
+    bootstrap = json.loads(compose("compose/compose.certbot.yaml").stdout)["services"]["frontend"]
     require([item["target"] for item in bootstrap["volumes"]] == ["/var/www/certbot"],
             "Bootstrap needs only the ACME webroot, not a certificate or config bind")
     require(bootstrap["volumes"][0]["read_only"] and
@@ -71,12 +71,12 @@ def check_compose():
         ("domain", {"TOADZIP_TLS_GID": TLS_GROUP}),
         ("group", {"TOADZIP_TLS_DOMAIN": DOMAINS[0]}),
     ):
-        require(compose("compose.https.yaml", values, check=False).returncode != 0,
+        require(compose("compose/compose.https.yaml", values, check=False).returncode != 0,
                 f"HTTPS must require its {missing}")
     configurations = {}
     for domain in DOMAINS:
         values = {"TOADZIP_TLS_DOMAIN": domain, "TOADZIP_TLS_GID": TLS_GROUP}
-        configuration = json.loads(compose("compose.https.yaml", values).stdout)["services"]["frontend"]
+        configuration = json.loads(compose("compose/compose.https.yaml", values).stdout)["services"]["frontend"]
         configurations[domain] = configuration
         ports = {(str(port["published"]), port["target"]) for port in configuration["ports"]}
         require(ports == {("80", 8080), ("443", 8443)}, "HTTP and HTTPS ports must coexist")
@@ -89,7 +89,7 @@ def check_compose():
                     mount["bind"]["create_host_path"] is False for target, mount in mounts.items()),
                 "Certificate mounts must preserve paths, be readonly, and fail when absent")
     with tempfile.NamedTemporaryFile(mode="w", prefix="toadzip-https-", suffix=".env") as settings:
-        settings.write("COMPOSE_FILE=compose.yaml:compose.https.yaml\n"
+        settings.write("COMPOSE_FILE=compose.yaml:compose/compose.https.yaml\n"
                        f"TOADZIP_TLS_DOMAIN={DOMAINS[0]}\nTOADZIP_TLS_GID={TLS_GROUP}\n")
         settings.flush()
         automatic = json.loads(run("docker", "compose", "--env-file", settings.name,

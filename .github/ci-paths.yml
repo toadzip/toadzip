@@ -6,10 +6,13 @@ shared: &shared
   - 'scripts/**'
   - 'tests/**'
   - 'docs/fixtures/**'
+  # Deployment overlays are checked by tests/deployment in the frontend job.
+  - 'compose/**'
   - '!*.md'
   - '!.github/**/*.md'
   - '!scripts/**/*.md'
   - '!tests/**/*.md'
+  - '!compose/*.md'
 
 backend:
   - *shared

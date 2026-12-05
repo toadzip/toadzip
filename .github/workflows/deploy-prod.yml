@@ -67,6 +67,6 @@ jobs:
           python3 -B scripts/deploy/release-bluegreen.py \
             --revision "$CI_COMMIT" --environment prod \
             --runtime "$runtime" --url "$BLUEGREEN_URL" --lock-fd 9 \
-            --compose-override compose.caddy-server.yaml \
-            --compose-override compose.notification-credentials.yaml \
+            --compose-override compose/compose.caddy-server.yaml \
+            --compose-override compose/compose.notification-credentials.yaml \
             ${special[@]+"${special[@]}"}

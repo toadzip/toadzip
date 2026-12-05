@@ -61,5 +61,5 @@ jobs:
           python3 -B scripts/deploy/rollback-bluegreen.py \
             --target-revision "$TARGET_REVISION" --environment "$ROLLBACK_ENVIRONMENT" \
             --runtime "$runtime" --url "$BLUEGREEN_URL" --lock-fd 9 \
-            --compose-override compose.caddy-server.yaml \
-            --compose-override compose.notification-credentials.yaml
+            --compose-override compose/compose.caddy-server.yaml \
+            --compose-override compose/compose.notification-credentials.yaml

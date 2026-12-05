@@ -71,7 +71,7 @@ class CaddyCheck(module.BackendCheck):
 ''')
 
     def compose(self, *arguments, check=True):
-        files = ['-f', 'compose.yaml', '-f', 'compose.bluegreen.yaml', '-f', 'compose.caddy-server.yaml', '-f', str(self.fixture)]
+        files = ['-f', 'compose.yaml', '-f', 'compose/compose.bluegreen.yaml', '-f', 'compose/compose.caddy-server.yaml', '-f', str(self.fixture)]
         return self.command(['docker', 'compose', '--env-file', '/dev/null', '--project-name', self.project,
                              *files, '--profile', 'bluegreen', *arguments], check=check)
 

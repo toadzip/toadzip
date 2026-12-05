@@ -14,7 +14,7 @@
 ## 실행과 실패 대응
 
 Bash, Python 3, Docker Compose가 필요합니다. Blue/Green 서비스를 정의한
-`compose.bluegreen.yaml`과 실행 중인 Edge·프론트·백엔드·DB를 사용합니다.
+`compose/compose.bluegreen.yaml`과 실행 중인 Edge·프론트·백엔드·DB를 사용합니다.
 `--service frontend`가 기본값이며, `--service backend`를 지정하면 백엔드만 배포합니다.
 각 명령은 선택한 서비스의 upstream만 변경하며 프론트와 백엔드를 한 번에 전환하지 않습니다.
 전환 후 이전 컨테이너를 정지하므로 서버에서는 Edge/Caddy가 실제 진입점인 상태에서 실행합니다.
@@ -87,7 +87,7 @@ Edge에는 설정 디렉터리와 별도로 `/var/cache/toadzip/assets` 읽기 �
   별도 승인된 정리 절차를 준비합니다. 이전 화면과 새 API의 계약 호환성은 릴리스별로 확인합니다.
 - 기본 프로젝트는 `2026-toadzip`, 런타임은 `infra/runtime/bluegreen`, 확인 주소는
   `http://127.0.0.1:18080`입니다. `--project`, `--runtime`, `--url`로 변경할 수 있습니다.
-  `--compose-override`는 여러 번 지정할 수 있습니다. 예: `--compose-override compose.local.yaml`.
+  `--compose-override`는 여러 번 지정할 수 있습니다. 예: `--compose-override compose/compose.local.yaml`.
   인증서 검증을 생략하는 옵션은 제공하지 않으며, 확인 주소의 리다이렉트를 따라가지 않습니다.
 - 배포·롤백 도구는 공통 잠금을 사용합니다. 도구 실행 중에는 런타임 설정을 수동으로 변경하지 않습니다.
 - 백엔드 전환은 API와 메트릭을 같은 색상으로 함께 변경·복구합니다.
