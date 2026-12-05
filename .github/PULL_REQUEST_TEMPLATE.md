@@ -1,9 +1,8 @@
 ## 관련 작업
 
-<!-- 이슈 번호와 Jira 티켓 키·링크를 적습니다. 이슈는 확인 뒤 닫으므로 Closes 대신 Refs를 씁니다. develop → main 릴리스 PR은 생략합니다. -->
+<!-- 이슈 번호를 적습니다. 이슈는 확인 뒤 닫으므로 Closes 대신 Refs를 씁니다. Jira 티켓은 PR 제목 앞의 [TZ-n]으로 이어집니다. develop → main 릴리스 PR은 생략합니다. -->
 
 - 이슈: Refs #
-- Jira:
 
 
 ## 작업 목적
