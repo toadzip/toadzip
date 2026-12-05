@@ -2,10 +2,6 @@ name: Backend CI
 
 on:
   pull_request:
-  # PR 실행은 캐시를 읽기만 하므로, develop·main 실행이 Gradle 캐시를 저장해 PR이 의존성을 다시 받지 않게 한다.
-  # 배포 워크플로를 이 저장소에서 켜면 그쪽도 이 워크플로를 부르므로 push 실행과 겹치지 않게 정리한다.
-  push:
-    branches: [develop, main]
   workflow_call:
 
 permissions:
