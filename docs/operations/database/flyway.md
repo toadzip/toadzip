@@ -24,10 +24,10 @@
 기존 DB에 `uk_users_login_identifier` 제약이 이미 있으면 `V20260922_02`가 같은 이름의 제약을 추가하려다 실패한다. 해당 조건의 DB에서는 다음 순서를 적용한다.
 
 1. 해당 환경의 주 DB 이름·주소를 확인하고 앱 쓰기를 중지한다. 백업과 복원 가능성을 확인한다. 운영 DB에는 복제본에서 같은 절차를 먼저 시험한다.
-2. Flyway 이력이 **없고**, 기존 제약이 `UNIQUE (login_identifier)`인 DB에서만 `scripts/flyway-login-constraint-prepare.sql`을 실행한다. 스크립트는 DB 이름·기존 테이블·제약 정의·중복 식별자를 검증하고 제약을 `uk_users_login_identifier_pre_flyway`로 바꾼다. 고유성은 계속 유지된다. 조건이 다르면 오류로 중단한다.
+2. Flyway 이력이 **없고**, 기존 제약이 `UNIQUE (login_identifier)`인 DB에서만 `scripts/db/flyway-login-constraint-prepare.sql`을 실행한다. 스크립트는 DB 이름·기존 테이블·제약 정의·중복 식별자를 검증하고 제약을 `uk_users_login_identifier_pre_flyway`로 바꾼다. 고유성은 계속 유지된다. 조건이 다르면 오류로 중단한다.
 3. 기존 기능용 Flyway를 별도로 실행해 `20260922.00` baseline과 후속 `V`를 적용한다. 개인정보 모듈의 시작 검사를 우회하지 않는다. `V20260922_02`는 원래 이름의 제약을 새로 만든다. 실행이 실패하면 원인을 조사하고 마이그레이션을 임의로 재실행하거나 `repair`하지 않는다.
-4. 새 앱의 Flyway 이력과 스키마를 확인한 뒤 `scripts/flyway-login-constraint-finalize.sql`을 실행한다. 이 스크립트는 `V20260922_02` 성공 기록과 두 제약 정의가 같을 때만 이전 제약을 제거한다. 준비·마무리 스크립트는 같은 DB에서 재실행해도 안전하다.
-5. `scripts/check-notification-schema.sh dev|prod`가 성공해야 해당 환경의 알림 스키마 적용 완료로 기록한다. 운영자는 출력의 DB 주소·이름·시각을 배포 기록에 남긴다.
+4. 새 앱의 Flyway 이력과 스키마를 확인한 뒤 `scripts/db/flyway-login-constraint-finalize.sql`을 실행한다. 이 스크립트는 `V20260922_02` 성공 기록과 두 제약 정의가 같을 때만 이전 제약을 제거한다. 준비·마무리 스크립트는 같은 DB에서 재실행해도 안전하다.
+5. `scripts/db/check-notification-schema.sh dev|prod`가 성공해야 해당 환경의 알림 스키마 적용 완료로 기록한다. 운영자는 출력의 DB 주소·이름·시각을 배포 기록에 남긴다.
 
 두 SQL은 `psql -X -v ON_ERROR_STOP=1 -v expected_db=<확인한_DB_이름> -f <스크립트>`로 실행한다. DB 인증은 서버의 접근 통제된 `PGPASSFILE` 또는 비밀번호 프롬프트를 사용한다. 실제 개발·운영 DB 접속 정보나 실행 결과는 저장소에 넣지 않는다. 제약이 없는 DB, 이미 Flyway 이력이 있는 DB, 정의가 다른 DB에는 준비 SQL을 실행하지 않고 상태를 먼저 조사한다.
 

@@ -111,7 +111,7 @@ class NotificationEnvironmentTests(unittest.TestCase):
         for environment in ('dev', 'prod'):
             with self.subTest(environment=environment):
                 workflow = (ROOT / '.github/workflows' / ('deploy-' + environment + '.yml')).read_text()
-                command = workflow.split('python3 -B scripts/release-bluegreen.py', 1)[1]
+                command = workflow.split('python3 -B scripts/deploy/release-bluegreen.py', 1)[1]
                 arguments = shlex.split(command.replace(chr(92) + chr(10), ' '))
                 overlays = [arguments[index + 1] for index, argument in enumerate(arguments)
                             if argument == '--compose-override']

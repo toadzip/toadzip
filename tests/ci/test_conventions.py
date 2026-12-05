@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CHECKER = ROOT / "scripts/check-conventions.py"
+CHECKER = ROOT / "scripts/ci/check-conventions.py"
 spec = importlib.util.spec_from_file_location("check_conventions", CHECKER)
 conventions = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(conventions)
@@ -149,7 +149,7 @@ class GitHookIntegrationTests(unittest.TestCase):
                 destination = hooks / source.name
                 destination.write_bytes(source.read_bytes())
                 destination.chmod(source.stat().st_mode)
-            checker = repository / 'scripts/check-conventions.py'
+            checker = repository / 'scripts/ci/check-conventions.py'
             checker.parent.mkdir(parents=True)
             checker.write_bytes(CHECKER.read_bytes())
             git('config', 'core.hooksPath', '.githooks')

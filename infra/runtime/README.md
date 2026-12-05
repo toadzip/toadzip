@@ -4,7 +4,7 @@ Blue/Green 배포 중 변경되는 서버 상태를 보관한다. 개인 메모�
 설정 원본은 [`../nginx/edge/default.conf`](../nginx/edge/default.conf)로 관리하고 다음 명령으로 준비한다.
 
 ```shell
-python3 -B scripts/prepare-bluegreen.py
+python3 -B scripts/deploy/prepare-bluegreen.py
 ```
 
 `bluegreen/`은 생성 자료이므로 Git에서 제외한다.

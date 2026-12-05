@@ -10,9 +10,9 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'scripts/deploy'))
 import bluegreen
-spec = importlib.util.spec_from_file_location('prepare_bluegreen', ROOT / 'scripts/prepare-bluegreen.py')
+spec = importlib.util.spec_from_file_location('prepare_bluegreen', ROOT / 'scripts/deploy/prepare-bluegreen.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
@@ -106,7 +106,7 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(bluegreen.DEFAULT_RUNTIME, ROOT / 'infra/runtime/bluegreen')
         with self.assertRaisesRegex(bluegreen.DeploymentError, 'tracked configuration'):
             module.prepare(ROOT / 'infra/nginx', self.source)
-        for path in ('scripts/bluegreen.py', 'scripts/release-bluegreen.py', 'scripts/rollback-bluegreen.py',
+        for path in ('scripts/deploy/bluegreen.py', 'scripts/deploy/release-bluegreen.py', 'scripts/deploy/rollback-bluegreen.py',
                      'compose.yaml', 'compose.caddy-server.yaml', '.github/workflows/rollback.yml',
                      '.github/workflows/deploy-dev.yml', '.github/workflows/deploy-prod.yml'):
             self.assertNotIn('.local/', (ROOT / path).read_text(), path)

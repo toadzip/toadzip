@@ -219,7 +219,7 @@ class BackendCheck:
         raise RuntimeError('Linux CLI fixture is not ready')
 
     def deploy(self, broken=False, check=True):
-        arguments = ['docker', 'exec', self.cli, 'bash', 'scripts/deploy-bluegreen.sh', '--service', 'backend',
+        arguments = ['docker', 'exec', self.cli, 'bash', 'scripts/deploy/deploy-bluegreen.sh', '--service', 'backend',
                      '--project', self.project, '--runtime', str(self.runtime), '--url', 'http://edge-nginx',
                      '--compose-override', str(self.fixture), '--image', self.image_id]
         if broken:
@@ -227,7 +227,7 @@ class BackendCheck:
         return self.command(arguments, check=check)
 
     def restore_blue(self):
-        self.command(['docker', 'exec', self.cli, 'bash', 'scripts/switch-backend.sh', '--color', 'blue',
+        self.command(['docker', 'exec', self.cli, 'bash', 'scripts/deploy/switch-backend.sh', '--color', 'blue',
                       '--project', self.project, '--runtime', str(self.runtime), '--url', 'http://edge-nginx',
                       '--compose-override', str(self.fixture)])
 

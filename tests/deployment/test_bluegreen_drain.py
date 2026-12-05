@@ -175,7 +175,7 @@ scrape_configs:
 
     def arguments(self, action, service, image=None, color=None, timeout=30, overlay=None):
         script = 'deploy-bluegreen.sh' if action == 'deploy' else 'switch-' + service + '.sh'
-        args = ['docker', 'exec', self.cli, 'bash', 'scripts/' + script, '--service', service,
+        args = ['docker', 'exec', self.cli, 'bash', 'scripts/deploy/' + script, '--service', service,
                 '--project', self.project, '--runtime', str(self.runtime), '--url', 'http://edge-nginx',
                 '--compose-override', str(self.fixture), '--drain-timeout', str(timeout)]
         if overlay:

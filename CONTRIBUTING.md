@@ -98,7 +98,7 @@ Jira 키가 포함된 브랜치의 PR 제목은 **같은 키를 대괄호로 감
 
 ## 자동 검사
 
-[`scripts/check-conventions.py`](scripts/check-conventions.py)가 규칙을 검사한다.
+[`scripts/ci/check-conventions.py`](scripts/ci/check-conventions.py)가 규칙을 검사한다.
 
 - **PR**: [Convention Check](.github/workflows/convention-check.yml)가 PR 제목·브랜치 이름·병합 대상·브랜치와 PR의 Jira 키 일치를 검사한다. 포함 커밋의 형식은 경고만 남긴다.
 - **로컬 선택 훅**: `commit-msg`가 잘못된 제목을 알려 주며 커밋은 막지 않는다. Git이 생성한 merge·revert·fixup 메시지는 검사하지 않는다.
