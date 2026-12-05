@@ -128,7 +128,7 @@ PR 하나는 독립적으로 검증하고 되돌릴 수 있는 변경 하나를 
 
 릴리스 PR에는 개별 Jira 키를 요구하지 않는다. 예: `chore(release): develop 변경사항 운영 반영`. 릴리스 PR도 merge commit으로 병합한다.
 
-모든 PR은 merge commit으로 병합하고 squash와 rebase merge는 사용하지 않는다. 병합한 작업을 되돌릴 때는 병합 커밋을 `git revert -m 1 <병합 커밋>`으로 되돌린다. `main`·`develop`의 PR·필수 검사·리뷰 요구는 GitHub 브랜치 보호 설정으로 관리한다. Convention Check는 병합 버튼의 선택이나 브랜치 보호 설정 자체를 강제하지 않는다.
+모든 PR은 merge commit으로 병합한다. 저장소 설정은 merge commit만 허용하고(squash·rebase merge 끔), 병합 커밋 제목은 PR 제목, 본문은 PR 본문을 쓴다. 병합한 작업을 되돌릴 때는 병합 커밋을 `git revert -m 1 <병합 커밋>`으로 되돌린다. `main`·`develop`의 PR·필수 검사·리뷰 요구는 GitHub 브랜치 보호 설정으로 관리한다. Convention Check는 병합 버튼의 선택이나 브랜치 보호 설정 자체를 강제하지 않는다.
 
 ## 테스트 및 검증
 
